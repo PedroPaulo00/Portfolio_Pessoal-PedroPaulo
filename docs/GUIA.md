@@ -343,7 +343,7 @@ npm run check
   - **Teclado:** 70 Tabs a partir do boot, todos com anel de foco visível e nenhum encoberto pela barra.
   - **320 px:** nenhuma rolagem horizontal da página (o carrossel rola de propósito).
   - **Não verificado:** leitor de tela real (NVDA/VoiceOver) e aparelho físico modesto.
-  - **Decisão de identidade visual:** os rótulos dos ícones da área de trabalho (branco com sombra dura de 1 px, como no Windows 7) ficam entre 1,7:1 e 4,5:1 sobre o céu claro do papel de parede, sem contar a sombra. Ficam assim por fidelidade ao Windows 7. Para reforçar sem mudar o estilo, dá para acrescentar um halo escuro suave ao `text-shadow` de `.desktop-icon__label`.
+  - **Rótulos dos ícones da área de trabalho:** brancos com a sombra dura de 1 px do Windows 7, que sozinha deixava alguns entre 1,7:1 e 4,5:1 sobre o céu claro. Ganharam um halo escuro suave em volta das letras (`text-shadow` de `.desktop-icon__label`), com o mesmo visual.
 - **Falhas isoladas:** se algo quebrar, o estrago fica contido ([`ErrorBoundary.tsx`](../src/components/ui/ErrorBoundary.tsx)). Um easter egg que não carregar (por exemplo, depois de um deploy novo, com a aba antiga aberta) simplesmente não aparece; uma seção com erro mostra "Esta seção não abriu" só dentro da janela, e as outras seções seguem normais; se o site inteiro quebrar, aparece uma tela azul com "Recarregar" em vez da página em branco. Respostas do Spotify com formato inesperado são tratadas como "indisponível". Os erros vão para o console com o nome da parte (`[section spotify]`, `[flip 3d]`...).
 
 ### Arquitetura

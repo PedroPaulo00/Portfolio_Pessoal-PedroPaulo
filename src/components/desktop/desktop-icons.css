@@ -92,7 +92,12 @@
   -moz-osx-font-smoothing: unset;
   font-smooth: never;
   text-rendering: optimizeSpeed;
-  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.85);
+  /* Sombra dura de 1 px (Windows 7) + halo escuro suave em volta das letras, para
+     ler sobre o céu claro do papel de parede (contraste WCAG). */
+  text-shadow:
+    1px 1px 0 rgba(0, 0, 0, 0.85),
+    0 0 3px rgba(0, 0, 0, 0.75),
+    0 0 1px rgba(0, 0, 0, 0.9);
 }
 
 /* Só ícones com destino reagem: realce de vidro azul do Windows 7. */
