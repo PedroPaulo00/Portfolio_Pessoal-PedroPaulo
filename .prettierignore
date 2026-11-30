@@ -5,6 +5,7 @@ package-lock.json
 prompt_claude_code_portfolio_aero.md
 # Roteiro de auditoria (texto de referência, mantido como foi recebido).
 AUDITORIA_UNIVERSAL_CLAUDE.md
+AUDITORIA_UNIVERSAL_CLAUDE_2.md
 # Receitas normativas do kit copiadas sem alteração (comparáveis linha a linha).
 src/styles/orbs.css
 # Gerado por scripts/optimize-images.py (npm run images).

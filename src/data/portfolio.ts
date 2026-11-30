@@ -48,6 +48,11 @@ import sistrafa2 from '../assets/projetos/sistrafa-2.webp';
 import sistrafa3 from '../assets/projetos/sistrafa-3.webp';
 import sistrafa4 from '../assets/projetos/sistrafa-4.webp';
 import sistrafa5 from '../assets/projetos/sistrafa-5.webp';
+import sistrafa6 from '../assets/projetos/sistrafa-6.webp';
+import sistrafa7 from '../assets/projetos/sistrafa-7.webp';
+import sistrafa8 from '../assets/projetos/sistrafa-8.webp';
+import sistrafa9 from '../assets/projetos/sistrafa-9.webp';
+import sistrafa10 from '../assets/projetos/sistrafa-10.webp';
 import sistrafaThumb from '../assets/projetos/sistrafa-thumb.webp';
 import type { PortfolioData } from '../types/portfolio';
 import { FAVORITE_ARTISTS, FAVORITE_TRACKS } from './spotifyFavorites';
@@ -182,12 +187,12 @@ export const portfolio: PortfolioData<'source'> = {
     {
       id: 'sistrafa',
       logo: sistrafaLogo,
-      color: '#14c98c', // cor mais presente no logo/capturas: tinge o fundo do card
+      color: '#14c98c', // verde do lobo-guará do logo e das capturas: tinge o fundo do card
       name: { pt: 'SISTRAFA (Estágio-Pesquisa)', en: 'SISTRAFA (Research internship)' },
       category: 'academico',
       summary: {
-        pt: 'App web (PWA) que fiz no meu estágio-pesquisa para ajudar policiais e bombeiros a atender ocorrências com animais silvestres: avaliação de risco passo a passo, orientações de manejo explicando o porquê de cada uma, fotos e relatório em PDF, tudo funcionando sem internet.',
-        en: 'A web app (PWA) I built during my research internship to help police officers and firefighters handle wildlife incidents: step-by-step risk assessment, handling guidance that explains the reason for each step, photos and a PDF report, all working offline.',
+        pt: 'App (PWA e Android) que fiz no meu estágio-pesquisa para ajudar policiais e bombeiros a atender ocorrências com animais silvestres: avaliação de risco passo a passo, orientações de manejo explicando o porquê de cada uma, fotos com registro de integridade e relatório em PDF, tudo funcionando sem internet.',
+        en: 'An app (PWA and Android) I built during my research internship to help police officers and firefighters handle wildlife incidents: step-by-step risk assessment, handling guidance that explains the reason for each step, photos with integrity records and a PDF report, all working offline.',
       },
       stack: [
         'HTML5',
@@ -198,9 +203,13 @@ export const portfolio: PortfolioData<'source'> = {
         'IndexedDB',
         'localStorage',
         'jsPDF',
+        'Web Crypto',
         { pt: 'API do iNaturalist', en: 'iNaturalist API' },
+        'Android (WebView)',
+        'Java',
       ],
       status: 'em-andamento',
+      repositoryUrl: 'https://github.com/PedroPaulo00/SISTRAFA_EstagioPesquisa',
       thumbnail: {
         src: sistrafaThumb,
         alt: {
@@ -212,15 +221,15 @@ export const portfolio: PortfolioData<'source'> = {
         {
           src: sistrafa1,
           alt: {
-            pt: 'Tela inicial com o atalho "Situação de risco", o botão "Nova ocorrência" e os acessos ao guia, contatos e perfil.',
-            en: 'Home screen with the "Risk situation" shortcut, the "New incident" button and links to the guide, contacts and profile.',
+            pt: 'Tela inicial com o atalho "Situação de risco", o botão "Nova ocorrência" e os acessos às ocorrências, ao guia, aos contatos e ao perfil.',
+            en: 'Home screen with the "Risk situation" shortcut, the "New incident" button and links to incidents, the guide, contacts and profile.',
           },
         },
         {
           src: sistrafa2,
           alt: {
-            pt: 'Avaliação de risco: uma pergunta por vez, com orientação de segurança destacada conforme a resposta.',
-            en: 'Risk assessment: one question at a time, with safety guidance highlighted according to the answer.',
+            pt: 'Avaliação de risco: uma pergunta por vez, com "Sim", "Não" e "Não sei", e a orientação de segurança destacada conforme a resposta.',
+            en: 'Risk assessment: one question at a time, with "Yes", "No" and "Don’t know", and safety guidance highlighted according to the answer.',
           },
         },
         {
@@ -231,10 +240,24 @@ export const portfolio: PortfolioData<'source'> = {
           },
         },
         {
-          src: sistrafa4,
+          src: sistrafa6,
           alt: {
-            pt: 'Ficha da jararaca no guia de fauna, com nível de risco, como reconhecer e cuidados no manejo.',
-            en: 'Jararaca (lancehead viper) entry in the wildlife guide, with risk level, identification tips and handling precautions.',
+            pt: 'Cadastro de animais em lote: espécies com quantidade, identificação a confirmar e orientações para aves.',
+            en: 'Batch animal registration: species with quantities, identification still to confirm and guidance for birds.',
+          },
+        },
+        {
+          src: sistrafa7,
+          alt: {
+            pt: 'Foto salva no aparelho com data, hora, legenda e local, e as opções de recortar, editar dados e excluir.',
+            en: 'Photo saved on the device with date, time, caption and location, and options to crop, edit details and delete.',
+          },
+        },
+        {
+          src: sistrafa8,
+          alt: {
+            pt: 'Horários do atendimento: início e conclusão de cada uma das oito etapas, duração total e pausas.',
+            en: 'Incident timeline: start and end of each of the eight steps, total duration and pauses.',
           },
         },
         {
@@ -244,10 +267,31 @@ export const portfolio: PortfolioData<'source'> = {
             en: 'Guidance shown when reviewing the incident, each with its justification ("Why").',
           },
         },
+        {
+          src: sistrafa9,
+          alt: {
+            pt: 'Primeira página do relatório em PDF gerado no aparelho, com identificação, local e respostas da avaliação de risco (dados fictícios).',
+            en: 'First page of the PDF report generated on the device, with identification, location and risk-assessment answers (sample data).',
+          },
+        },
+        {
+          src: sistrafa4,
+          alt: {
+            pt: 'Ficha da jararaca no guia de fauna, com nível de risco, como reconhecer e cuidados no manejo.',
+            en: 'Jararaca (lancehead viper) entry in the wildlife guide, with risk level, identification tips and handling precautions.',
+          },
+        },
+        {
+          src: sistrafa10,
+          alt: {
+            pt: 'Tela inicial no tema claro, o "modo sol", com contraste reforçado para usar o celular sob luz forte.',
+            en: 'Home screen in the light theme, the "sun mode", with stronger contrast for using the phone in bright sunlight.',
+          },
+        },
       ],
       details: {
-        pt: 'Estágio-pesquisa do curso de Ciência da Computação da UNICENTRO, em parceria com o Laboratório de Anatomia Patológica Veterinária. Ocorrências com animais silvestres costumam ser atendidas por agentes sem formação em manejo de fauna, muitas vezes em locais sem conexão.\n\nO SISTRAFA divide o atendimento em oito etapas, com uma pergunta por vez (as próximas dependem da resposta), um checklist baseado em protocolo de atuação policial e 22 regras que geram orientações, cada uma com a sua justificativa. Dá para cadastrar animais individuais ou em lotes, registrar fotografias com metadados Exif, código SHA-256 e histórico de alterações (preservando o arquivo original), consultar um guia de 29 espécies complementado pela API do iNaturalist e gerar o relatório em PDF no próprio aparelho.\n\nFiz tudo em HTML, CSS e JavaScript puros, sem servidor de dados, com Service Worker, localStorage e IndexedDB para funcionar sem internet.\n\nPara avaliar, usei testes automatizados no Chrome, no Edge e no Firefox (dados salvos, uso sem conexão, relatórios, layout em oito tamanhos de tela e contraste). Os próximos passos são a revisão do conteúdo por especialistas e os testes em campo. O trabalho virou um artigo científico.',
-        en: 'Research internship in the Computer Science program at UNICENTRO, in partnership with the Veterinary Pathology Laboratory. Wildlife incidents are often handled by officers with no training in animal handling, frequently in places without a connection.\n\nSISTRAFA organizes each incident into eight steps, with conditional questions shown one at a time, a checklist based on a police field protocol and 22 rules that produce guidance together with its justification. It records individual animals or batches, stores photos with Exif metadata, a SHA-256 hash and a change history (keeping the original file), includes a guide to 29 species complemented by the iNaturalist API, and generates the PDF report on the device.\n\nIt is built with plain HTML, CSS and JavaScript, with no data server, using a Service Worker, localStorage and IndexedDB to work offline.\n\nEvaluation used automated tests in Chrome, Edge and Firefox (persistence, offline use, reports, layout at eight screen sizes and contrast); content validation by specialists and field testing are the next steps. The work resulted in a scientific paper.',
+        pt: 'Estágio-pesquisa do curso de Ciência da Computação da UNICENTRO, em parceria com o Laboratório de Anatomia Patológica Veterinária. Ocorrências com animais silvestres costumam ser atendidas por agentes sem formação em manejo de fauna, muitas vezes em locais sem conexão.\n\nO SISTRAFA divide o atendimento em oito etapas, com uma pergunta por vez (as próximas dependem da resposta), um checklist de 29 itens baseado em protocolo de atuação policial e 22 regras que geram orientações, cada uma com a sua justificativa. Dá para cadastrar animais individuais ou em lotes (30 aves apreendidas numa única ficha, por exemplo), registrar fotografias com metadados Exif e código SHA-256 (preservando o arquivo original), anotar os horários de cada etapa e quem recebeu os animais, consultar um guia de 29 espécies do Paraná complementado pela API do iNaturalist e gerar o relatório em PDF no próprio aparelho.\n\nFiz tudo em HTML, CSS e JavaScript puros, sem servidor de dados: Service Worker, localStorage e IndexedDB fazem o app funcionar sem internet, e todos os dados ficam só no celular. Também há uma versão para Android, um invólucro em Java que usa a câmera, a localização e a pasta de downloads do aparelho.\n\nNa versão 0.9.0 entraram o "modo sol" (texto com contraste de 7:1 para usar sob luz forte), um modo leve automático para celulares simples, cópia de segurança com fotos conferidas pelo SHA-256, PIN guardado com PBKDF2, política de segurança de conteúdo (CSP) e testes automatizados versionados para as regras, os dados, o uso sem conexão, o PDF e a segurança.\n\nOs próximos passos são a revisão do conteúdo por especialistas e os testes em campo. O trabalho virou um artigo científico.',
+        en: 'Research internship in the Computer Science program at UNICENTRO, in partnership with the Veterinary Pathology Laboratory. Wildlife incidents are often handled by officers with no training in animal handling, frequently in places without a connection.\n\nSISTRAFA organizes each incident into eight steps, with conditional questions shown one at a time, a 29-item checklist based on a police field protocol and 22 rules that produce guidance together with its justification. It records individual animals or batches (30 seized birds in a single entry, for example), stores photos with Exif metadata and a SHA-256 hash (keeping the original file), logs the time of each step and who received the animals, includes a guide to 29 species from Paraná complemented by the iNaturalist API, and generates the PDF report on the device.\n\nIt is built with plain HTML, CSS and JavaScript, with no data server: a Service Worker, localStorage and IndexedDB make it work offline, and all data stays on the phone. There is also an Android version, a Java wrapper that uses the device’s camera, location and downloads folder.\n\nVersion 0.9.0 added a "sun mode" (7:1 text contrast for bright light), an automatic lightweight mode for basic phones, backups with photos verified by SHA-256, a PIN stored with PBKDF2, a Content Security Policy and versioned automated tests for the rules, data, offline use, the PDF and security.\n\nThe next steps are content review by specialists and field testing. The work resulted in a scientific paper.',
       },
     },
     {

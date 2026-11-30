@@ -86,6 +86,12 @@ GALLERY = {
     "sistrafa_checklist.png": "projetos/sistrafa-3.webp",
     "sistrafa_especie.png": "projetos/sistrafa-4.webp",
     "sistrafa_revisao.png": "projetos/sistrafa-5.webp",
+    # Telas novas da versão 0.9.0 (copiadas das figuras do artigo do estágio).
+    "sistrafa_lote.png": "projetos/sistrafa-6.webp",
+    "sistrafa_foto.png": "projetos/sistrafa-7.webp",
+    "sistrafa_horarios.jpg": "projetos/sistrafa-8.webp",
+    "sistrafa_relatorio.png": "projetos/sistrafa-9.webp",
+    "sistrafa_modo_sol.png": "projetos/sistrafa-10.webp",
 }
 THUMB = (800, 450)  # miniatura do card, 16:9 (2× de ~400 px)
 
