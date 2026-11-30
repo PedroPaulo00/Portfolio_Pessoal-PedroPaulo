@@ -274,7 +274,7 @@ npm run check
 
 **Licenças e marcas:**
 
-- **Fontes e imagens do kit:** as fontes Frutiger e as imagens do kit não têm licença de redistribuição confirmada.
+- **Inventário e decisões:** [docs/LICENCAS.md](LICENCAS.md) lista cada recurso de terceiros publicado e a situação dele. A fonte Frutiger, sem licença de redistribuição confirmada, está **mantida por decisão do dono**; o mesmo arquivo explica como licenciar ou trocar.
 - **Logos:** o logo do Windows (botão Iniciar) e o do Spotify são marcas registradas de seus donos. Confirme os direitos antes de publicar; para o Spotify, siga as diretrizes de marca do Spotify Developer.
 
 ## Como o site funciona
