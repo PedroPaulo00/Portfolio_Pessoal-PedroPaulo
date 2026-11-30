@@ -37,7 +37,7 @@ function spotifyApi(): Plugin {
   const middleware: Connect.NextHandleFunction = (req, res, next) => {
     if (!req.url?.startsWith('/api/spotify')) return next();
     const handler = req.url.startsWith('/api/spotify-favorites')
-      ? handleSpotifyFavoritesRequest(env, req.url)
+      ? handleSpotifyFavoritesRequest(env)
       : handleSpotifyRequest(env);
     handler
       .then(async (response) => {

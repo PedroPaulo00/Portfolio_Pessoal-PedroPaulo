@@ -12,8 +12,9 @@ import { DesktopIcons, PortfolioShortcut } from './components/desktop/DesktopIco
 import { VolumeControl } from './components/desktop/VolumeControl';
 import { StartMenu, type PowerAction } from './components/launcher/StartMenu';
 import { AchievementToast } from './components/ui/AchievementToast';
-import { useFlip3DOpen } from './lib/flip3d';
-import { useVisualizerOpen } from './lib/visualizer';
+import { ErrorBoundary, SectionError } from './components/ui/ErrorBoundary';
+import { closeFlip3D, useFlip3DOpen } from './lib/flip3d';
+import { closeVisualizer, useVisualizerOpen } from './lib/visualizer';
 import { useWindowDrag } from './lib/windowDrag';
 
 import { EggLayer } from './components/eggs/EggLayer';
@@ -365,19 +366,23 @@ export function App() {
         )}
         <AchievementToast />
         {visualizerOpen ? (
-          <Suspense fallback={null}>
-            <Visualizer />
-          </Suspense>
+          <ErrorBoundary scope="media player" fallback={null} onError={closeVisualizer}>
+            <Suspense fallback={null}>
+              <Visualizer />
+            </Suspense>
+          </ErrorBoundary>
         ) : null}
         {flipOpen ? (
-          <Suspense fallback={null}>
-            <Flip3D
-              onPortfolio={() => {
-                if (windowState === 'minimized') toggleWindow();
-                else if (windowState === 'closed') reopenWindow();
-              }}
-            />
-          </Suspense>
+          <ErrorBoundary scope="flip 3d" fallback={null} onError={closeFlip3D}>
+            <Suspense fallback={null}>
+              <Flip3D
+                onPortfolio={() => {
+                  if (windowState === 'minimized') toggleWindow();
+                  else if (windowState === 'closed') reopenWindow();
+                }}
+              />
+            </Suspense>
+          </ErrorBoundary>
         ) : null}
         <EggLayer active={booted && power === null} />
         {power ? <PowerScreen action={power} onDone={finishPowerOff} /> : null}
@@ -485,33 +490,36 @@ export function App() {
                 <main className="window-main" id="conteudo" ref={mainRef}>
                   {/* A chave por destino remonta a vista e dispara a transição de entrada. */}
                   <div className="view" key={routeHref(route)}>
-                    {route.section === 'inicio' ? (
-                      <HeroSection profile={profile} sections={sections} featured={content.featured} />
-                    ) : null}
-                    {route.section === 'servicos' ? (
-                      <ServicesSection section={section} services={services} contact={contact} />
-                    ) : null}
-                    {route.section === 'projetos' ? (
-                      <ProjectsSection
-                        section={section}
-                        projects={projects}
-                        category={route.category}
-                        query={query}
-                        onClearQuery={() => setQuery('')}
-                        view={projectView}
-                      />
-                    ) : null}
-                    {route.section === 'sobre' ? (
-                      <AboutSection section={section} about={about} profile={profile} />
-                    ) : null}
-                    {route.section === 'tecnologias' ? <SkillsSection section={section} skills={skills} /> : null}
-                    {route.section === 'spotify' && portfolio.spotify.enabled ? (
-                      <SpotifySection section={section} showPlaylists={portfolio.spotify.showPlaylists} />
-                    ) : null}
-                    {route.section === 'contato' ? <ContactSection section={section} contact={contact} /> : null}
-                    {route.section === 'privacidade' ? (
-                      <PrivacySection section={section} privacy={content.privacy} />
-                    ) : null}
+                    {/* Erro numa seção: só ela mostra o aviso; trocar de seção (nova chave) tenta de novo. */}
+                    <ErrorBoundary scope={`section ${route.section}`} fallback={<SectionError />}>
+                      {route.section === 'inicio' ? (
+                        <HeroSection profile={profile} sections={sections} featured={content.featured} />
+                      ) : null}
+                      {route.section === 'servicos' ? (
+                        <ServicesSection section={section} services={services} contact={contact} />
+                      ) : null}
+                      {route.section === 'projetos' ? (
+                        <ProjectsSection
+                          section={section}
+                          projects={projects}
+                          category={route.category}
+                          query={query}
+                          onClearQuery={() => setQuery('')}
+                          view={projectView}
+                        />
+                      ) : null}
+                      {route.section === 'sobre' ? (
+                        <AboutSection section={section} about={about} profile={profile} />
+                      ) : null}
+                      {route.section === 'tecnologias' ? <SkillsSection section={section} skills={skills} /> : null}
+                      {route.section === 'spotify' && portfolio.spotify.enabled ? (
+                        <SpotifySection section={section} showPlaylists={portfolio.spotify.showPlaylists} />
+                      ) : null}
+                      {route.section === 'contato' ? <ContactSection section={section} contact={contact} /> : null}
+                      {route.section === 'privacidade' ? (
+                        <PrivacySection section={section} privacy={content.privacy} />
+                      ) : null}
+                    </ErrorBoundary>
                   </div>
                 </main>
               </div>

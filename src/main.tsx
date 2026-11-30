@@ -5,6 +5,7 @@ import './styles/tokens.css';
 import './styles/base.css';
 import { inject } from '@vercel/analytics';
 import { App } from './App';
+import { CrashScreen, ErrorBoundary } from './components/ui/ErrorBoundary';
 import { I18nProvider } from './i18n/I18n';
 import { applyLocale, getLocale } from './i18n/locale';
 import { applyGlassMode, applyTheme, getGlassMode, getTheme } from './lib/preferences';
@@ -25,7 +26,10 @@ if (!root) throw new Error('#root not found in index.html.');
 createRoot(root).render(
   <StrictMode>
     <I18nProvider>
-      <App />
+      {/* Último recurso: se tudo quebrar, um aviso com "Recarregar" em vez da tela em branco. */}
+      <ErrorBoundary scope="site" fallback={<CrashScreen />}>
+        <App />
+      </ErrorBoundary>
     </I18nProvider>
   </StrictMode>,
 );

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { portfolio } from '../../data/portfolio';
+import { favoriteIds } from '../../data/spotifyFavorites';
 import { useI18n } from '../../i18n/I18n';
 import { duckAmbient } from '../../lib/ambient';
 import type { SpotifyFavorites as Favorites } from '../../types/spotify';
@@ -20,12 +21,6 @@ const PREVIEW_STOP = (
 
 const SLOTS = 10;
 
-/** Aceita o ID ou o link do Spotify (open.spotify.com/track/ID ou spotify:track:ID). */
-function spotifyId(value: string): string | null {
-  const match = /([A-Za-z0-9]{22})(?:[?#].*)?$/.exec(value.trim());
-  return match?.[1] ?? null;
-}
-
 type State =
   | { readonly status: 'empty' }
   | { readonly status: 'loading' }
@@ -33,8 +28,7 @@ type State =
   | { readonly status: 'error' };
 
 /**
- * Meu top 10: as músicas e os artistas escolhidos pelo dono (portfolio.ts →
- * spotify.favorites), com capa, nome e foto vindos do Spotify. Cada música tem
+ * Meu top 10: as músicas e os artistas escolhidos pelo dono (spotifyFavorites.ts), com capa, nome e foto vindos do Spotify. Cada música tem
  * uma prévia: o player oficial do Spotify, carregado só quando pedido (um de
  * cada vez), e a música de fundo do site se cala enquanto ele está aberto.
  * Sem lista ainda, mostra as 10 vagas "em breve".
@@ -42,16 +36,11 @@ type State =
 export function SpotifyFavorites() {
   const { t } = useI18n();
   const config = portfolio.spotify.favorites;
-  const trackIds = (config?.tracks ?? []).map(spotifyId).filter((id): id is string => id !== null);
-  // Artista → álbum cuja capa vira o fundo do ladrilho (opcional).
-  const albumOf = new Map<string, string>();
-  const artistIds = (config?.artists ?? []).flatMap((entry) => {
-    const id = spotifyId(typeof entry === 'string' ? entry : entry.artist);
-    const album = typeof entry === 'string' || !entry.album ? null : spotifyId(entry.album);
-    if (id && album) albumOf.set(id, album);
-    return id ? [id] : [];
-  });
-  const query = `tracks=${trackIds.join(',')}&artists=${artistIds.join(',')}&albums=${[...new Set(albumOf.values())].join(',')}`;
+  const ids = favoriteIds(config?.tracks ?? [], config?.artists ?? []);
+  const { tracks: trackIds, artists: artistIds, albumOf } = ids;
+  // Os IDs vão no endereço só para renovar o cache da hospedagem quando a lista
+  // mudar: o servidor usa a própria cópia da lista (spotifyFavorites.ts).
+  const query = `tracks=${trackIds.join(',')}&artists=${artistIds.join(',')}&albums=${ids.albums.join(',')}`;
   const hasList = trackIds.length > 0 || artistIds.length > 0;
   const [state, setState] = useState<State>(() => (hasList ? { status: 'loading' } : { status: 'empty' }));
   const [preview, setPreview] = useState<string | null>(null);

@@ -19,6 +19,13 @@ const pt = {
   newTab: ' (nova aba)',
   opensNewTab: ' (abre em nova aba)',
   close: 'Fechar',
+  crash: {
+    title: 'Algo deu errado',
+    text: 'O portfólio teve um problema inesperado. Recarregar a página costuma resolver.',
+    reload: 'Recarregar',
+    sectionTitle: 'Esta seção não abriu',
+    sectionText: 'Algo deu errado aqui. Tente outra seção ou recarregue a página.',
+  },
 
   // Comandos
   appearance: 'Aparência',
@@ -428,6 +435,13 @@ const en: UiStrings = {
   newTab: ' (new tab)',
   opensNewTab: ' (opens in a new tab)',
   close: 'Close',
+  crash: {
+    title: 'Something went wrong',
+    text: 'The portfolio ran into an unexpected problem. Reloading the page usually fixes it.',
+    reload: 'Reload',
+    sectionTitle: 'This section did not open',
+    sectionText: 'Something went wrong here. Try another section or reload the page.',
+  },
 
   appearance: 'Appearance',
   appearanceTitle: 'Appearance: theme, glass and language',

@@ -11,7 +11,9 @@
  *
  * Contra inflar o número (recarregar a página, scripts): cada endereço de rede
  * conta no máximo uma vez a cada COOLDOWN_SECONDS. O endereço não é guardado:
- * só um resumo (hash SHA-256) que se apaga sozinho ao fim desse prazo.
+ * só um código HMAC-SHA-256 feito com uma chave secreta (o token do banco, que
+ * só o servidor conhece), que se apaga sozinho ao fim desse prazo. Sem a chave,
+ * não dá para descobrir o IP testando os endereços possíveis um por um.
  */
 
 export interface VisitsEnv {
@@ -33,16 +35,23 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 
 interface Store {
   readonly command: (...args: (string | number)[]) => Promise<unknown>;
+  /** Chave do HMAC do endereço de rede (nunca sai do servidor). */
+  readonly secret: string;
 }
+
+/** Banco lento demais: desiste (o site só esconde o contador). */
+const TIMEOUT_MS = 4000;
 
 /** Upstash REST: um comando por requisição, resposta `{ result }`. */
 function upstash(url: string, token: string): Store {
   return {
+    secret: token,
     async command(...args) {
       const response = await fetch(url, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify(args),
+        signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       if (!response.ok) throw new Error(`upstash ${response.status}`);
       return ((await response.json()) as { result: unknown }).result;
@@ -54,6 +63,7 @@ function upstash(url: string, token: string): Store {
 function memoryStore(): Store {
   const data = new Map<string, string>();
   return {
+    secret: crypto.randomUUID(),
     async command(name, key, ...rest) {
       const k = String(key);
       if (name === 'GET') return data.get(k) ?? null;
@@ -82,10 +92,14 @@ function storeFor(env: VisitsEnv, allowMemory: boolean): Store | null {
   return null;
 }
 
-async function visitorKey(request: Request): Promise<string> {
+async function visitorKey(request: Request, secret: string): Promise<string> {
   const ip =
     request.headers.get('x-real-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`portfolio-visits:${ip}`));
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, [
+    'sign',
+  ]);
+  const digest = await crypto.subtle.sign('HMAC', key, encoder.encode(`portfolio-visits:${ip}`));
   const hex = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
   return `portfolio:visitor:${hex.slice(0, 32)}`;
 }
@@ -96,7 +110,14 @@ export async function handleVisitsRequest(request: Request, env: VisitsEnv, allo
   if (!store) return json({ error: 'not-configured' }, 503);
   try {
     if (request.method === 'POST') {
-      const fresh = await store.command('SET', await visitorKey(request), 1, 'NX', 'EX', COOLDOWN_SECONDS);
+      const fresh = await store.command(
+        'SET',
+        await visitorKey(request, store.secret),
+        1,
+        'NX',
+        'EX',
+        COOLDOWN_SECONDS,
+      );
       if (fresh === 'OK') return json({ count: Number(await store.command('INCR', COUNT_KEY)), counted: true });
       return json({ count: Number((await store.command('GET', COUNT_KEY)) ?? 0), counted: false });
     }

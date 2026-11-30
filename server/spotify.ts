@@ -5,7 +5,7 @@
  *
  * Guarda as credenciais do DONO do portfólio no servidor e devolve só dados
  * públicos e enxutos (SpotifySnapshot). Escopos necessários no refresh token:
- *   user-read-currently-playing user-read-recently-played user-top-read
+ *   user-read-currently-playing user-read-recently-played
  */
 import type {
   SpotifyArtist,
@@ -18,6 +18,9 @@ import type {
   SpotifySnapshot,
   SpotifyTrack,
 } from '../src/types/spotify.ts';
+// Extensão .js de propósito (mesmo motivo de api/spotify.ts): a Vercel compila
+// cada arquivo para .js; o Vite resolve o .ts correspondente no desenvolvimento.
+import { favoriteIds } from '../src/data/spotifyFavorites.js';
 
 export interface SpotifyEnv {
   readonly SPOTIFY_CLIENT_ID?: string | undefined;
@@ -34,6 +37,8 @@ interface SpotifyCredentials {
 
 const API = 'https://api.spotify.com/v1';
 const TOKEN_URL = 'https://accounts.spotify.com/api/token';
+/** Spotify lento demais: desiste e cai na última resposta boa (ou no erro). */
+const TIMEOUT_MS = 5000;
 
 let cachedToken: { value: string; expiresAt: number } | null = null;
 
@@ -46,6 +51,7 @@ async function accessToken(env: SpotifyCredentials): Promise<string> {
       'Content-Type': 'application/x-www-form-urlencoded',
     },
     body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: env.SPOTIFY_REFRESH_TOKEN }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!response.ok) throw new Error(`token ${response.status}`);
   const json = (await response.json()) as { access_token: string; expires_in: number };
@@ -125,7 +131,10 @@ let blockedUntil = 0;
 
 async function getJson(token: string, path: string): Promise<unknown> {
   if (Date.now() < blockedUntil) throw new RateLimited(blockedUntil);
-  const response = await fetch(`${API}${path}`, { headers: { Authorization: `Bearer ${token}` } });
+  const response = await fetch(`${API}${path}`, {
+    headers: { Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
   if (response.status === 204) return null; // nada tocando
   if (response.status === 429) {
     // Insistir durante o bloqueio pode prolongá-lo: respeita o Retry-After.
@@ -336,23 +345,19 @@ export async function handleSpotifyRequest(env: SpotifyEnv): Promise<Response> {
 /* ------------------------- top 10 (favoritos) ----------------------------- */
 
 /**
- * GET /api/spotify-favorites?tracks=ID,ID&artists=ID,ID — dados públicos das
- * músicas e artistas escolhidos pelo dono (capas, nomes e fotos), na ordem
- * pedida. Só aceita IDs do Spotify (22 caracteres), no máximo 10 de cada.
+ * GET /api/spotify-favorites — dados públicos das músicas e artistas do top 10
+ * (capas, nomes e fotos), na ordem da lista. Só busca o que está em
+ * src/data/spotifyFavorites.ts: os parâmetros do endereço não escolhem nada
+ * (servem só para renovar o cache da hospedagem quando a lista muda). Assim
+ * ninguém usa a função para gastar a cota do Spotify com outras músicas.
  * Isso muda quase nunca: cache longo na borda e na instância da função.
  */
-const SPOTIFY_ID = /^[A-Za-z0-9]{22}$/;
 const FAVORITES_MS = 12 * 60 * 60_000;
 const FAVORITES_HEADERS = {
   ...HEADERS,
   'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800, stale-if-error=604800',
 };
-const favoritesCache = new Map<string, { readonly at: number; readonly body: string }>();
-
-function favoriteIds(value: string | null): string[] {
-  const ids = (value ?? '').split(',').map((id) => id.trim());
-  return [...new Set(ids.filter((id) => SPOTIFY_ID.test(id)))].slice(0, 10);
-}
+let favoritesCache: { readonly at: number; readonly body: string } | null = null;
 
 /**
  * Busca em lote (`/tracks?ids=`); se o Spotify recusar o lote (sem ser excesso
@@ -375,16 +380,12 @@ async function lookup(
   return ids.map((id) => byId.get(id)).filter((item) => item !== undefined && item !== null);
 }
 
-export async function handleSpotifyFavoritesRequest(env: SpotifyEnv, requestUrl: string): Promise<Response> {
+export async function handleSpotifyFavoritesRequest(env: SpotifyEnv): Promise<Response> {
   if (!isConfigured(env)) {
     return new Response(JSON.stringify({ error: 'not-configured' }), { status: 503, headers: HEADERS });
   }
-  const params = new URL(requestUrl, 'http://localhost').searchParams;
-  const trackIds = favoriteIds(params.get('tracks'));
-  const artistIds = favoriteIds(params.get('artists'));
-  const albumIds = favoriteIds(params.get('albums'));
-  const key = `${trackIds.join(',')}|${artistIds.join(',')}|${albumIds.join(',')}`;
-  const cached = favoritesCache.get(key);
+  const { tracks: trackIds, artists: artistIds, albums: albumIds } = favoriteIds();
+  const cached = favoritesCache;
   if (cached && Date.now() - cached.at < FAVORITES_MS) {
     return new Response(cached.body, { status: 200, headers: FAVORITES_HEADERS });
   }
@@ -411,7 +412,7 @@ export async function handleSpotifyFavoritesRequest(env: SpotifyEnv, requestUrl:
       }),
     };
     const body = JSON.stringify(favorites);
-    favoritesCache.set(key, { at: Date.now(), body });
+    favoritesCache = { at: Date.now(), body };
     return new Response(body, { status: 200, headers: FAVORITES_HEADERS });
   } catch (error) {
     if (!(error instanceof RateLimited)) cachedToken = null;

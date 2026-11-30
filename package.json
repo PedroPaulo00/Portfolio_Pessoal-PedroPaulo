@@ -1,6 +1,7 @@
 {
   "name": "portfolio-aero",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "version": "0.1.0",
   "type": "module",
   "description": "Portfólio pessoal apresentado dentro de uma janela Aero (Windows 7 / Vista), construído sobre o aero-ui-kit.",

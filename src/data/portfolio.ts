@@ -50,6 +50,7 @@ import sistrafa4 from '../assets/projetos/sistrafa-4.webp';
 import sistrafa5 from '../assets/projetos/sistrafa-5.webp';
 import sistrafaThumb from '../assets/projetos/sistrafa-thumb.webp';
 import type { PortfolioData } from '../types/portfolio';
+import { FAVORITE_ARTISTS, FAVORITE_TRACKS } from './spotifyFavorites';
 
 const florAlt1 = {
   pt: 'Buquê de flores em arte ASCII nas cores de A Noite Estrelada, de Van Gogh, sob um céu de redemoinhos, estrelas e lua, com a frase "Dizem que Van Gogh enxergava beleza até nas noites mais escuras...".',
@@ -659,38 +660,12 @@ export const portfolio: PortfolioData<'source'> = {
     refreshSeconds: 30,
     showPlaylists: false,
     showFollowers: false,
-    // Meu top 10 (aba Spotify): cole os links do Spotify (Compartilhar → Copiar
-    // link), na ordem. Vazio = 10 vagas "em breve".
+    // Meu top 10 (aba Spotify): a lista fica em src/data/spotifyFavorites.ts,
+    // lida também pelo servidor (ele só busca no Spotify o que estiver lá).
     favorites: {
       endpoint: '/api/spotify-favorites',
-      // Ordem: 1 a 10. SOJOURN, Mimesis, Last of a Dying Breed, Center Mass,
-      // Man of the Year, Bad Omens, CAROUSEL, California, LMLY e REDRED.
-      tracks: [
-        '3xXJHuTxbSF69tfqg061iT',
-        '0nLkVbVlIYIPsCTUYYiOuu',
-        '7b9FXvaDafdfqKuoq9ai5Q',
-        '2BHSRlGgJwzTPfYvAax28m',
-        '6shJnGf3t1jV284X9wY0uV',
-        '6QcOEPC0bX799hITIgj3vU',
-        '6axFhlgJgvquwOyRhw18BS',
-        '0nhjj0YiyxWv2oOYpwrfCR',
-        '3kPoV6L9vXpbxoM4Ux0KnX',
-        '2fCwv2ppU5nTRTckomIGsd',
-      ],
-      // Artistas, na ordem. `album` (ID ou link do álbum no Spotify) é opcional:
-      // a capa dele vira o fundo do ladrilho do artista.
-      artists: [
-        { artist: '3YQKmKGau1PzlVlkL1iodx', album: '1KFWgQTw3EMTQebaaepVBI' }, // Twenty One Pilots — Clancy
-        { artist: '3MZsBdqDrRTJihTHQrO6Dq', album: '0amPedWJXGfUKNw1cfNAnr' }, // Joji — BALLADS 1
-        { artist: '5Rl15oVamLq7FbSb0NNBNy', album: '6aPyqaE53xagYyLIYZjB1e' }, // 5 Seconds of Summer — 5SOS5
-        { artist: '6O9vGMmTwzihULICPCsNf2', album: '7GZtz7PZ16q4fNci27FIVG' }, // Balu Brigada — Find A Way (EP)
-        { artist: '3vEL65ycUboLH76pgdtqlF', album: '0vVoKZmi97XxytJghdjvHF' }, // South Arcade — F.A.M.O.U.S (single)
-        { artist: '3SXwqSqAoBz9WCI9PDQzY6', album: '0JICUfSKOdGqzE9FJSrNci' }, // Fontaines D.C. — Dopamine Chamber
-        { artist: '1McMsnEElThX1knmY4oliG', album: '3WZZF72ihlKPZBS4zSsNHl' }, // Olivia Rodrigo — you seem pretty sad for a girl so in love
-        { artist: '4NHQUGzhtTLFvgF5SZesLK', album: '0HO9NtwyP7ZqB1jZ70MJL6' }, // Tove Lo — Dirt Femme
-        { artist: '7AZm56bjPk0tYl6LTyJu9N', album: '2ZdaLdroDh69cI4FqsRo19' }, // Blusher — LAST MAN STANDING (single)
-        { artist: '1Xyo4u8uXC1ZmMpatF05PJ', album: '4yP0hdKOZPNshxUOjY0cZj' }, // The Weeknd — After Hours
-      ],
+      tracks: FAVORITE_TRACKS,
+      artists: FAVORITE_ARTISTS,
     },
   },
 
@@ -743,7 +718,7 @@ export const portfolio: PortfolioData<'source'> = {
   // Política de privacidade (rota #privacidade). Revise se algo mudar no site
   // (ex.: um formulário de contato ou outra ferramenta de estatísticas).
   privacy: {
-    updated: '2026-11-26',
+    updated: '2026-11-29',
     intro: {
       pt: 'Este portfólio foi feito para ser visitado sem que você precise entregar dados pessoais. Esta página explica o que é guardado, por quem e por quê, de acordo com a Lei Geral de Proteção de Dados (LGPD).',
       en: 'This portfolio is designed so you can visit it without handing over personal data. This page explains what is stored, by whom and why, in line with Brazil’s General Data Protection Law (LGPD).',
@@ -766,8 +741,8 @@ export const portfolio: PortfolioData<'source'> = {
             en: 'I use Vercel Web Analytics to count visits and see which sections get the most views. It uses no cookies, does not identify you and does not follow you across other sites: it records, in aggregate, the section visited, the country, the browser and device type, and the referring site.',
           },
           {
-            pt: 'O contador de visitas da página inicial guarda apenas o total. Para não contar a mesma pessoa várias vezes, o servidor guarda por até 6 horas um código gerado a partir do endereço IP (um resumo irreversível, não o endereço em si), que depois é apagado automaticamente. O banco de dados desse contador fica na Upstash.',
-            en: 'The visit counter on the home page stores only the total. To avoid counting the same person several times, the server keeps, for up to 6 hours, a code derived from the IP address (an irreversible digest, not the address itself), which is then deleted automatically. The counter’s database is hosted by Upstash.',
+            pt: 'O contador de visitas da página inicial guarda apenas o total. Para não contar a mesma pessoa várias vezes, o servidor guarda por até 6 horas um código gerado a partir do endereço IP com uma chave secreta que só o servidor conhece (não o endereço em si, e sem a chave não dá para chegar ao endereço a partir dele), que depois é apagado automaticamente. O banco de dados desse contador fica na Upstash.',
+            en: 'The visit counter on the home page stores only the total. To avoid counting the same person several times, the server keeps, for up to 6 hours, a code derived from the IP address with a secret key that only the server knows (not the address itself, and without the key the address cannot be worked out from it), which is then deleted automatically. The counter’s database is hosted by Upstash.',
           },
         ],
       },
@@ -795,6 +770,15 @@ export const portfolio: PortfolioData<'source'> = {
           {
             pt: 'Os links para WhatsApp, GitHub, Instagram, demonstrações de projetos e outros serviços levam a sites de terceiros, que têm políticas de privacidade próprias. As prévias de músicas da aba Spotify usam o player do próprio Spotify, que só é carregado quando você pede uma prévia e segue a política de privacidade do Spotify.',
             en: 'Links to WhatsApp, GitHub, Instagram, project demos and other services lead to third-party sites, which have their own privacy policies. The song previews in the Spotify tab use Spotify’s own player, which only loads when you ask for a preview and follows Spotify’s privacy policy.',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Base legal e seus direitos', en: 'Legal basis and your rights' },
+        paragraphs: [
+          {
+            pt: 'O pouco que é tratado aqui (o código temporário do contador de visitas e os dados técnicos de acesso que chegam à hospedagem) serve só para o site funcionar, ficar protegido contra abusos e contar visitas, com base no legítimo interesse (LGPD, art. 7º, IX). Você pode pedir informações sobre os seus dados, correção ou exclusão pelo e-mail abaixo.',
+            en: 'The little that is processed here (the temporary visit-counter code and the technical access data that reaches the hosting) is used only to run the site, protect it against abuse and count visits, based on legitimate interest (LGPD, art. 7, IX). You can ask about your data, or ask for it to be corrected or deleted, at the email below.',
           },
         ],
       },

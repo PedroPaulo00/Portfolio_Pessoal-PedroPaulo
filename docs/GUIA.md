@@ -233,7 +233,7 @@ Para remover a integração, use `spotify.enabled: false`.
 ### Contador de visitas
 
 - **Onde aparece:** no Início, abaixo de "Online" (ex.: "1.234 visitas").
-- **Como conta:** uma vez por sessão do navegador. Recarregar ou trocar de seção não soma. No servidor, cada endereço de rede conta no máximo uma vez a cada 6 h, o que evita inflar o número; só um resumo irreversível do IP é guardado, e ele se apaga sozinho.
+- **Como conta:** uma vez por sessão do navegador. Recarregar ou trocar de seção não soma. No servidor, cada endereço de rede conta no máximo uma vez a cada 6 h, o que evita inflar o número; só um código do IP feito com uma chave secreta do servidor (HMAC, usando o token do banco) é guardado, e ele se apaga sozinho.
 - **Onde fica o total:** num banco Redis da Upstash, que é gratuito e se liga pela Vercel. O código está em [`server/visits.ts`](../server/visits.ts) e [`api/visits.ts`](../api/visits.ts).
 - **Ativar (uma vez):**
   1. Na Vercel, abra o projeto → **Storage** → **Create Database** → **Upstash for Redis** (plano gratuito) → conecte ao projeto.
@@ -261,6 +261,13 @@ npm run check
 3. Faça o deploy.
 
 **Outra hospedagem:** em hospedagens só estáticas (GitHub Pages), o site funciona, mas sem o Spotify. Para Netlify ou Cloudflare, crie uma função que chame `handleSpotifyRequest` de [`server/spotify.ts`](../server/spotify.ts): ela usa `Request`/`Response` padrão da Web.
+
+**Cabeçalhos de segurança e cache ([`vercel.json`](../vercel.json)):**
+
+- **Cache:** os arquivos de `/assets/` têm o hash no nome, então ficam guardados no navegador por 1 ano (`immutable`); visitas seguintes não baixam tudo de novo. O `index.html` continua sempre atualizado.
+- **Proteções:** `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` (o site não pode ser aberto dentro de outro site), `Referrer-Policy` e `Permissions-Policy` (câmera, microfone, localização e afins desligados; o site não usa).
+- **CSP (lista do que o site pode carregar):** está em **modo de relatório** (`Content-Security-Policy-Report-Only`): o navegador só avisa no console, não bloqueia nada. Libera o próprio site, as capas do Spotify (`*.scdn.co`, `*.spotifycdn.com`) e o player do Spotify (`open.spotify.com`). Foi testada valendo de verdade (Chromium e WebKit, com capas, prévia, visualização, vídeos, sons e efeitos) sem nenhum bloqueio.
+- **Ativar a CSP de verdade:** depois do deploy, abra o site, use as abas e o console (F12) e confira que não aparece nenhum aviso "Content Security Policy". Se estiver limpo, troque a chave `Content-Security-Policy-Report-Only` por `Content-Security-Policy` no `vercel.json`. Se um recurso novo de outro domínio for adicionado no futuro (fonte, imagem, vídeo, iframe), inclua o domínio na diretiva certa (`img-src`, `media-src`, `frame-src`...).
 
 **Licenças e marcas:**
 
@@ -325,6 +332,7 @@ npm run check
 - Com **movimento reduzido**, não há animações de entrada nem deslocamentos.
 - Sem suporte a desfoque, o vidro passa a "translúcido sem blur" e a opção aparece desabilitada, com explicação.
 - O site funciona com o armazenamento do navegador bloqueado: as preferências valem só para a sessão.
+- **Falhas isoladas:** se algo quebrar, o estrago fica contido ([`ErrorBoundary.tsx`](../src/components/ui/ErrorBoundary.tsx)). Um easter egg que não carregar (por exemplo, depois de um deploy novo, com a aba antiga aberta) simplesmente não aparece; uma seção com erro mostra "Esta seção não abriu" só dentro da janela, e as outras seções seguem normais; se o site inteiro quebrar, aparece uma tela azul com "Recarregar" em vez da página em branco. Respostas do Spotify com formato inesperado são tratadas como "indisponível". Os erros vão para o console com o nome da parte (`[section spotify]`, `[flip 3d]`...).
 
 ### Arquitetura
 
@@ -388,8 +396,8 @@ Fora do escopo da V1:
 - **Destaque do TCC no Início:** `featured` no `portfolio.ts`, com a foto `foto_tcc.jpg` (gerada como `profile/foto-tcc.webp`), um título, um texto e o botão "Ver o projeto".
 - **Sobre:** cartões separados. A **ficha rápida** (`about.facts`) só mostra os itens com `value`: preencha "Nasci em" e "Moro em" para eles aparecerem. O **carrossel** (`about.photos`) mostra 5 vagas "foto em breve" enquanto estiver vazio. Para adicionar fotos: coloque a imagem em `src/assets/`, importe no topo do `portfolio.ts` e acrescente `{ src, alt }`.
 - **Tecnologias:** clicar num item abre uma explicação curta, logo abaixo dele. Os textos ficam em `src/data/skillInfo.ts`, em português e inglês. Os itens de Design e IHC têm ícones próprios em `src/assets/tech/`.
-- **Spotify, meu top 10:** cole os links do Spotify (Compartilhar → Copiar link) em `spotify.favorites.tracks` e `spotify.favorites.artists`, no `portfolio.ts`, na ordem. Capas, nomes e fotos dos artistas vêm do Spotify pela função `/api/spotify-favorites`, com cache de um dia. Cada música tem um botão de prévia que abre o player oficial do Spotify, e a música de fundo do site se cala enquanto ele está aberto. Sem lista, aparecem 10 vagas "em breve". A aba não mostra mais "Mais ouvidos nas últimas 4 semanas".
+- **Spotify, meu top 10:** cole os links do Spotify (Compartilhar → Copiar link) em `FAVORITE_TRACKS` e `FAVORITE_ARTISTS`, no `src/data/spotifyFavorites.ts`, na ordem. O servidor lê o mesmo arquivo e só busca no Spotify o que estiver lá (ninguém consegue usar a função para gastar a cota com outras músicas). Capas, nomes e fotos dos artistas vêm do Spotify pela função `/api/spotify-favorites`, com cache de um dia. Cada música tem um botão de prévia que abre o player oficial do Spotify, e a música de fundo do site se cala enquanto ele está aberto. Sem lista, aparecem 10 vagas "em breve". A aba não mostra mais "Mais ouvidos nas últimas 4 semanas".
 - **Botão de artigo com confirmação:** em `portfolio.ts`, um projeto aceita `articleUrl` (hoje, o artigo do TCC no Aquanauta). O botão "Artigo do TCC" aparece no cartão e nos detalhes e abre uma janela "Abrir link externo" antes de sair do site; o link abre em nova aba só se o visitante escolher Continuar. Confira se o arquivo do Drive está compartilhado como "qualquer pessoa com o link".
 - **Ficha do Sobre:** "Natural de" mostra Guarapuava, Paraná - Brasil (`about.facts`).
 - **Fundo animado do destaque do TCC (Início):** o GIF `originais/profile/fundo_telainicial_aquanauta.gif` vira o vídeo `src/assets/video/fundo-tcc.mp4` (sem som, em loop), bem mais leve que o GIF. Para trocar, gere o vídeo de novo com `ffmpeg -i fundo_telainicial_aquanauta.gif -an -c:v libx264 -pix_fmt yuv420p -crf 27 -preset slow -movflags +faststart src/assets/video/fundo-tcc.mp4` e rode `npm run images` (gera o 1º quadro, `profile/fundo-tcc.webp`, que aparece enquanto o vídeo carrega e para quem pede menos animação).
-- **Fundo dos artistas do top 10:** cada artista em `spotify.favorites.artists` é `{ artist, album }`. A capa do `album` (ID ou link do álbum no Spotify: Compartilhar → Copiar link do álbum) vira o fundo do ladrilho, escurecida embaixo para o nome ficar legível. Sem `album`, o ladrilho fica com o fundo normal. A API do Spotify não oferece outras fotos do artista além da de perfil, por isso o fundo usa a capa de um álbum.
+- **Fundo dos artistas do top 10:** cada artista em `FAVORITE_ARTISTS` (`src/data/spotifyFavorites.ts`) é `{ artist, album }`. A capa do `album` (ID ou link do álbum no Spotify: Compartilhar → Copiar link do álbum) vira o fundo do ladrilho, escurecida embaixo para o nome ficar legível. Sem `album`, o ladrilho fica com o fundo normal. A API do Spotify não oferece outras fotos do artista além da de perfil, por isso o fundo usa a capa de um álbum.

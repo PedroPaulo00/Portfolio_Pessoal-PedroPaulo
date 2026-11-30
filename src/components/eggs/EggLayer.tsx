@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { playEffect, useEffects } from '../../lib/eggBus';
+import { clearEffects, playEffect, useEffects } from '../../lib/eggBus';
+import { ErrorBoundary } from '../ui/ErrorBoundary';
 
 // Os efeitos (animações em canvas e CSS) só são baixados quando algum roda.
 const EffectsHost = lazy(() => import('./EffectsHost'));
@@ -128,9 +129,12 @@ export function EggLayer({ active }: { readonly active: boolean }) {
   return (
     <>
       {effects.length > 0 ? (
-        <Suspense fallback={null}>
-          <EffectsHost effects={effects} />
-        </Suspense>
+        // Se os efeitos falharem (ou não carregarem), somem sem levar o site junto.
+        <ErrorBoundary scope="efeitos" fallback={null} onError={clearEffects}>
+          <Suspense fallback={null}>
+            <EffectsHost effects={effects} />
+          </Suspense>
+        </ErrorBoundary>
       ) : null}
     </>
   );

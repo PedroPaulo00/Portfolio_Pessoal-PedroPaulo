@@ -32,6 +32,24 @@ export function useSpotifyRefresh(): SpotifyRefresh {
   return useContext(RefreshContext);
 }
 
+/** Confere o essencial do formato antes de usar (o resto do código confia nele). */
+function isSnapshot(value: unknown): value is SpotifySnapshot {
+  if (!value || typeof value !== 'object') return false;
+  const v = value as Record<string, unknown>;
+  const profile = v.profile as Record<string, unknown> | null | undefined;
+  const nowPlaying = v.nowPlaying as Record<string, unknown> | null | undefined;
+  return (
+    !!profile &&
+    typeof profile === 'object' &&
+    typeof profile.name === 'string' &&
+    Array.isArray(v.recent) &&
+    Array.isArray(v.playlists) &&
+    (nowPlaying === null ||
+      nowPlaying === undefined ||
+      (typeof nowPlaying === 'object' && !!nowPlaying.track && typeof nowPlaying.track === 'object'))
+  );
+}
+
 async function loadDemo(): Promise<SpotifySnapshot> {
   // Import dinâmico: os dados de exemplo nem entram no bundle de produção.
   return (await import('../data/spotify-demo')).spotifyDemo;
@@ -88,7 +106,12 @@ export function SpotifyProvider({
           fail(notConfigured ? 'not-configured' : 'error');
           return false;
         }
-        const raw = (await response.json()) as SpotifySnapshot;
+        const raw: unknown = await response.json();
+        // Resposta com formato inesperado (ex.: página de erro da hospedagem): trata como falha.
+        if (!isSnapshot(raw)) {
+          fail('error');
+          return false;
+        }
         const data = config.showFollowers ? raw : { ...raw, profile: { ...raw.profile, followers: null } };
         if (!cancelled) setState({ status: 'ready', data, receivedAt: Date.now(), demo: false });
         return true;

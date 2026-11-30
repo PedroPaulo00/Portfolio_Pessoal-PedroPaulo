@@ -111,13 +111,17 @@ docs/screenshots/       capturas de tela usadas neste README
 
 ## Privacidade
 
-O site não usa cookies nem pede dados pessoais. Guarda no navegador só preferências (tema, idioma, volume) e o progresso dos segredos achados, e conta visitas sem identificar ninguém (o endereço de rede é transformado em um código irreversível). Para a animação seguir o ritmo da música, o servidor consulta o andamento dela no Deezer (só o nome da música vai na consulta). A política completa está na própria aba **Privacidade** do site.
+O site não usa cookies nem pede dados pessoais. Guarda no navegador só preferências (tema, idioma, volume) e o progresso dos segredos achados, e conta visitas sem identificar ninguém (o endereço de rede vira um código feito com uma chave secreta do servidor e é apagado em 6 horas). Para a animação seguir o ritmo da música, o servidor consulta o andamento dela no Deezer (só o nome da música vai na consulta). A política completa está na própria aba **Privacidade** do site.
 
 ## Créditos
 
 - Ícones de tecnologias: [Devicon](https://devicon.dev) (MIT) e [Simple Icons](https://simpleicons.org) (CC0). As marcas pertencem aos seus donos.
-- Logos e imagens do Windows, do Spotify, do MSN, do Windows Media Player, do Clippy, do BonziBuddy, do Club Penguin, do WhatsApp, do Facebook, dos jogos e dos demais programas da área de trabalho, assim como os sons do sistema do Windows 7, o escudo da Lixeira e a pintura _A Noite Estrelada_ (domínio público), são marcas e obras de terceiros, usadas apenas como referência visual e de homenagem, sem fins comerciais.
+- Logos e imagens do Windows, do Spotify, do MSN, do Windows Media Player, do Clippy, do BonziBuddy, do Club Penguin, do WhatsApp, do Facebook, dos jogos e dos demais programas da área de trabalho, assim como os sons do sistema do Windows 7, o escudo da Lixeira e a pintura _A Noite Estrelada_ (domínio público), são marcas e obras de terceiros, usadas apenas como referência visual e de homenagem.
 - Fonte Frutiger e recursos do Aero UI Kit: veja [`aero-ui-kit/LEIA-ME.md`](aero-ui-kit/LEIA-ME.md).
+
+## Licença
+
+O **código** deste projeto está sob a [licença MIT](LICENSE). O **conteúdo** (textos, fotos, logos próprios e a música de fundo) e as marcas e obras de terceiros listadas em Créditos **não** fazem parte dela.
 
 ## Autor
 

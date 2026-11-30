@@ -19,7 +19,8 @@ import { createServer } from 'node:http';
 
 const ENV_FILE = new URL('../.env.local', import.meta.url);
 const REDIRECT_URI = 'http://127.0.0.1:8888/callback';
-const SCOPES = ['user-read-currently-playing', 'user-read-recently-played', 'user-top-read'];
+// Só leitura do que está tocando e do histórico (o top 10 é escolhido à mão).
+const SCOPES = ['user-read-currently-playing', 'user-read-recently-played'];
 
 function readEnv() {
   if (!existsSync(ENV_FILE)) return {};

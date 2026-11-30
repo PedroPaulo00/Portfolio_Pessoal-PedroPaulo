@@ -68,6 +68,13 @@ export function playEffect(name: EffectName, origin?: { x: number; y: number }):
   emit();
 }
 
+/** Encerra todos os efeitos (ex.: a camada de efeitos não carregou). */
+export function clearEffects(): void {
+  if (active.length === 0) return;
+  active = [];
+  emit();
+}
+
 export function endEffect(id: number): void {
   active = active.filter((effect) => effect.id !== id);
   emit();
