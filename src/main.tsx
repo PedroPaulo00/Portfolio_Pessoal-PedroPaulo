@@ -25,11 +25,11 @@ if (!root) throw new Error('#root not found in index.html.');
 
 createRoot(root).render(
   <StrictMode>
-    <I18nProvider>
-      {/* Último recurso: se tudo quebrar, um aviso com "Recarregar" em vez da tela em branco. */}
-      <ErrorBoundary scope="site" fallback={<CrashScreen />}>
+    {/* Último recurso: se tudo quebrar, um aviso com "Recarregar" em vez da tela em branco. */}
+    <ErrorBoundary scope="site" fallback={<CrashScreen />}>
+      <I18nProvider>
         <App />
-      </ErrorBoundary>
-    </I18nProvider>
+      </I18nProvider>
+    </ErrorBoundary>
   </StrictMode>,
 );

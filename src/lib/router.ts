@@ -9,6 +9,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CATEGORY_ORDER } from '../data/labels';
+import { readStorage, writeStorage } from './storage';
 import type { ProjectCategory, SectionId } from '../types/portfolio';
 
 export interface Route {
@@ -59,19 +60,12 @@ function readIndex(): number | null {
 }
 
 function readMax(): number {
-  try {
-    return Number(sessionStorage.getItem(MAX_KEY)) || 0;
-  } catch {
-    return 0;
-  }
+  return Number(readStorage(MAX_KEY, 'session')) || 0;
 }
 
 function writeMax(value: number): void {
-  try {
-    sessionStorage.setItem(MAX_KEY, String(value));
-  } catch {
-    /* sem armazenamento: o limite vale só na memória */
-  }
+  // Sem armazenamento, o limite vale só na memória.
+  writeStorage(MAX_KEY, String(value), 'session');
 }
 
 export function useRouter() {

@@ -4,6 +4,7 @@
  * navegador e é lido na hora de cada som; o mixer da bandeja assina as mudanças.
  */
 import { useSyncExternalStore } from 'react';
+import { readStorage, writeStorage } from './storage';
 
 const VOLUME_KEY = 'portfolio-aero:fx-volume';
 const MUTED_KEY = 'portfolio-aero:fx-muted';
@@ -15,13 +16,9 @@ export interface EffectsPrefs {
 }
 
 function read(): EffectsPrefs {
-  try {
-    const raw = localStorage.getItem(VOLUME_KEY);
-    const volume = raw !== null && Number.isFinite(Number(raw)) ? Number(raw) : DEFAULT_VOLUME;
-    return { muted: localStorage.getItem(MUTED_KEY) === 'true', volume };
-  } catch {
-    return { muted: false, volume: DEFAULT_VOLUME };
-  }
+  const raw = readStorage(VOLUME_KEY);
+  const volume = raw !== null && Number.isFinite(Number(raw)) ? Number(raw) : DEFAULT_VOLUME;
+  return { muted: readStorage(MUTED_KEY) === 'true', volume };
 }
 
 let current: EffectsPrefs = read();
@@ -29,12 +26,8 @@ const listeners = new Set<() => void>();
 
 function save(next: EffectsPrefs): void {
   current = next;
-  try {
-    localStorage.setItem(VOLUME_KEY, String(next.volume));
-    localStorage.setItem(MUTED_KEY, String(next.muted));
-  } catch {
-    /* sem armazenamento: vale só na sessão */
-  }
+  writeStorage(VOLUME_KEY, String(next.volume));
+  writeStorage(MUTED_KEY, String(next.muted));
   listeners.forEach((listener) => listener());
 }
 

@@ -1,5 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { useI18n } from '../../i18n/I18n';
+import { getLocale } from '../../i18n/locale';
+import { ui } from '../../i18n/ui';
 import './error-boundary.css';
 
 interface ErrorBoundaryProps {
@@ -36,7 +38,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, { readonly fail
 
 /** Tela de erro geral (o site inteiro quebrou): aviso no estilo Aero e "Recarregar". */
 export function CrashScreen() {
-  const { t } = useI18n();
+  // Fica fora do I18nProvider (que também pode ter quebrado): lê o idioma direto.
+  const t = ui[getLocale()];
   return (
     <div className="crash" role="alert">
       <div className="crash__box">

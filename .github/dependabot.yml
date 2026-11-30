@@ -1,0 +1,13 @@
+# Avisos de atualização de dependências (abre pull requests; nada é aplicado sozinho).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    # Um único PR por mês para as ferramentas de desenvolvimento (lint, tipos, build).
+    groups:
+      dev-tools:
+        dependency-type: development
+        update-types: [minor, patch]
+    open-pull-requests-limit: 5

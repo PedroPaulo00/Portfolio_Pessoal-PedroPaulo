@@ -8,6 +8,7 @@
  * passa a só ler o total, sem somar. Para desfazer: ?contar.
  */
 import { useEffect, useState } from 'react';
+import { readStorage, removeStorage, writeStorage } from './storage';
 
 const ENDPOINT = '/api/visits';
 const SESSION_KEY = 'portfolio-aero:visit-counted';
@@ -15,35 +16,24 @@ const OWNER_KEY = 'portfolio-aero:no-count';
 
 /** Lê/aplica ?naocontar e ?contar e tira o parâmetro do endereço. */
 function isOwnerDevice(): boolean {
-  try {
-    const url = new URL(window.location.href);
-    if (url.searchParams.has('naocontar')) localStorage.setItem(OWNER_KEY, '1');
-    if (url.searchParams.has('contar')) localStorage.removeItem(OWNER_KEY);
-    if (url.searchParams.has('naocontar') || url.searchParams.has('contar')) {
-      url.searchParams.delete('naocontar');
-      url.searchParams.delete('contar');
-      window.history.replaceState(window.history.state, '', url);
-    }
-    return localStorage.getItem(OWNER_KEY) === '1';
-  } catch {
-    return false;
+  const url = new URL(window.location.href);
+  if (url.searchParams.has('naocontar')) writeStorage(OWNER_KEY, '1');
+  if (url.searchParams.has('contar')) removeStorage(OWNER_KEY);
+  if (url.searchParams.has('naocontar') || url.searchParams.has('contar')) {
+    url.searchParams.delete('naocontar');
+    url.searchParams.delete('contar');
+    window.history.replaceState(window.history.state, '', url);
   }
+  return readStorage(OWNER_KEY) === '1';
 }
 
 function alreadyCounted(): boolean {
-  try {
-    return sessionStorage.getItem(SESSION_KEY) === '1';
-  } catch {
-    return false;
-  }
+  return readStorage(SESSION_KEY, 'session') === '1';
 }
 
 function markCounted(): void {
-  try {
-    sessionStorage.setItem(SESSION_KEY, '1');
-  } catch {
-    /* sem armazenamento: pode contar de novo ao recarregar (o servidor limita) */
-  }
+  // Sem armazenamento, pode contar de novo ao recarregar (o servidor limita).
+  writeStorage(SESSION_KEY, '1', 'session');
 }
 
 /**

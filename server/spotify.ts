@@ -66,7 +66,16 @@ const obj = (v: unknown): Json => (v && typeof v === 'object' ? (v as Json) : {}
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const str = (v: unknown, fallback = ''): string => (typeof v === 'string' ? v : fallback);
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
-const spotifyUrl = (v: unknown): string => str(obj(obj(v).external_urls).spotify);
+/**
+ * Só endereços https sem aspas, espaços ou parênteses: o site usa esses valores em
+ * `href` e em `background-image: url("…")`. Qualquer outra coisa vira vazio.
+ */
+const SAFE_URL = /^https:\/\/[^\s"'()\\<>]+$/;
+const safeUrl = (v: unknown, prefix = 'https://'): string => {
+  const url = str(v);
+  return url.startsWith(prefix) && SAFE_URL.test(url) ? url : '';
+};
+const spotifyUrl = (v: unknown): string => safeUrl(obj(obj(v).external_urls).spotify, 'https://open.spotify.com/');
 
 /** Escolhe a imagem mais próxima de ~300 px (as listas vêm da maior para a menor). */
 function image(images: unknown): string | null {
@@ -75,7 +84,7 @@ function image(images: unknown): string | null {
   const sorted = [...list].sort(
     (a, b) => Math.abs((num(a.width) ?? 300) - 300) - Math.abs((num(b.width) ?? 300) - 300),
   );
-  return str(sorted[0]?.url) || null;
+  return safeUrl(sorted[0]?.url) || null;
 }
 
 function link(v: unknown): SpotifyLink {

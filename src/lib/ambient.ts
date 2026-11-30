@@ -10,6 +10,7 @@
  */
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { SoundConfig } from '../types/portfolio';
+import { readStorage, writeStorage } from './storage';
 
 const VOLUME_KEY = 'portfolio-aero:volume';
 const MUTED_KEY = 'portfolio-aero:muted';
@@ -40,20 +41,12 @@ const isDucked = () => duckers.size > 0;
 export type AmbientStatus = 'idle' | 'loading' | 'waiting-interaction' | 'playing' | 'muted' | 'error';
 
 function readNumber(key: string, fallback: number): number {
-  try {
-    const value = Number(localStorage.getItem(key));
-    return localStorage.getItem(key) !== null && Number.isFinite(value) ? value : fallback;
-  } catch {
-    return fallback;
-  }
+  const raw = readStorage(key);
+  return raw !== null && Number.isFinite(Number(raw)) ? Number(raw) : fallback;
 }
 
 function readBool(key: string): boolean {
-  try {
-    return localStorage.getItem(key) === 'true';
-  } catch {
-    return false;
-  }
+  return readStorage(key) === 'true';
 }
 
 /** "Mudo" e volume (0–100) da música de fundo (os efeitos têm os seus: lib/effectsVolume.ts). */
@@ -69,11 +62,7 @@ export function soundPrefs(): { readonly muted: boolean; readonly volume: number
 }
 
 function write(key: string, value: string): void {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    /* sem armazenamento: vale só na sessão */
-  }
+  writeStorage(key, value);
 }
 
 /** 0–100 → ganho com curva perceptual (o ouvido percebe volume de forma não linear). */

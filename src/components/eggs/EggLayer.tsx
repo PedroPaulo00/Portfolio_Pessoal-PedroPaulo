@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { clearEffects, playEffect, useEffects } from '../../lib/eggBus';
+import { readStorage, writeStorage } from '../../lib/storage';
 import { ErrorBoundary } from '../ui/ErrorBoundary';
 
 // Os efeitos (animações em canvas e CSS) só são baixados quando algum roda.
@@ -92,12 +93,9 @@ export function EggLayer({ active }: { readonly active: boolean }) {
       }, IDLE_MS);
       // 20 segundos parado: o Aquanauta lembra de beber água (uma vez por visita).
       reminder = window.setTimeout(() => {
-        try {
-          if (sessionStorage.getItem('portfolio-aero:aquanauta') === '1') return;
-          sessionStorage.setItem('portfolio-aero:aquanauta', '1');
-        } catch {
-          /* sem armazenamento: pode repetir */
-        }
+        // Sem armazenamento, pode repetir.
+        if (readStorage('portfolio-aero:aquanauta', 'session') === '1') return;
+        writeStorage('portfolio-aero:aquanauta', '1', 'session');
         playEffect('aquanauta');
       }, REMINDER_MS);
     };
@@ -116,12 +114,9 @@ export function EggLayer({ active }: { readonly active: boolean }) {
     if (!active) return;
     const today = new Date();
     if (today.getMonth() !== 6 || today.getDate() !== 20) return;
-    try {
-      if (sessionStorage.getItem('portfolio-aero:birthday') === '1') return;
-      sessionStorage.setItem('portfolio-aero:birthday', '1');
-    } catch {
-      /* sem armazenamento: toca de novo, sem problema */
-    }
+    // Sem armazenamento, toca de novo (sem problema).
+    if (readStorage('portfolio-aero:birthday', 'session') === '1') return;
+    writeStorage('portfolio-aero:birthday', '1', 'session');
     const timer = window.setTimeout(() => playEffect('balloons'), 1800);
     return () => window.clearTimeout(timer);
   }, [active]);

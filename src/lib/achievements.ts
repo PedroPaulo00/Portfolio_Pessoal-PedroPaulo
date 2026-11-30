@@ -9,6 +9,7 @@
  */
 import { useSyncExternalStore } from 'react';
 import { effectsPrefs } from './effectsVolume';
+import { readStorage, writeStorage } from './storage';
 
 export const SECRET_IDS = [
   'konami',
@@ -48,7 +49,7 @@ const STORAGE_KEY = 'portfolio-aero:achievements';
 
 function load(): ReadonlySet<AchievementId> {
   try {
-    const raw: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
+    const raw: unknown = JSON.parse(readStorage(STORAGE_KEY) ?? '[]');
     const valid = new Set<string>([...SECRET_IDS, 'collector']);
     return new Set((Array.isArray(raw) ? raw : []).filter((id): id is AchievementId => valid.has(String(id))));
   } catch {
@@ -62,11 +63,7 @@ const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((listener) => listener());
 
 function save(): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([...unlocked]));
-  } catch {
-    /* sem armazenamento: vale só nesta visita */
-  }
+  writeStorage(STORAGE_KEY, JSON.stringify([...unlocked]));
 }
 
 /** Marca um segredo como achado (só na primeira vez): mostra a notificação e toca o som. */

@@ -3,6 +3,7 @@
  * São independentes (seções 6 e 7G do kit). Armazenamento é opcional: em modo
  * privado ou com storage bloqueado, a escolha vale só para a sessão.
  */
+import { readStorage as read, writeStorage as write } from './storage';
 
 export type Theme = 'light' | 'dark';
 export type GlassMode = 'blur' | 'clear' | 'opaque';
@@ -12,22 +13,6 @@ const GLASS_KEY = 'portfolio-aero:glass';
 
 const THEMES: readonly Theme[] = ['light', 'dark'];
 const GLASS_MODES: readonly GlassMode[] = ['blur', 'clear', 'opaque'];
-
-function read(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function write(key: string, value: string): void {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    /* sem armazenamento: mantém apenas na sessão */
-  }
-}
 
 function pick<T extends string>(value: string | null, allowed: readonly T[], fallback: T): T {
   return allowed.find((item) => item === value) ?? fallback;
