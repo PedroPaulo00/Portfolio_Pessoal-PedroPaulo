@@ -8,7 +8,7 @@
  * - URLs opcionais ausentes = botão/link não exibido (nunca "#").
  * - Imagens: coloque arquivos em src/assets/ e importe-os aqui.
  */
-import somFundo from '../assets/audio/som_fundo_novo.mp3';
+import somFundo from '../assets/audio/som-fundo-loop.mp3';
 import logo from '../assets/brands/logo.png';
 import arquivosIcon from '../assets/desktop/arquivos.png';
 import bonziIcon from '../assets/desktop/bonzi.png';
@@ -669,11 +669,13 @@ export const portfolio: PortfolioData<'source'> = {
     },
   },
 
-  // Som de fundo (som_fundo_novo.mp3). Toca e repete sem fim só o trecho de
-  // 1:20 a 3:23 (em segundos: 80 a 203); começa direto em 1:20.
+  // Som de fundo: som-fundo-loop.mp3 é o trecho 1:19–3:24 da música original
+  // (src/assets/originais/audio/som_fundo_novo.mp3), cortado sem reencodar para
+  // baixar e ocupar menos memória. O corte começa em 78,994 s do original, então o
+  // loop de 1:20 a 3:23 do original (80 a 203 s) fica em 1,006 a 124,006 s aqui.
   sound: {
     src: somFundo,
-    loop: [80, 203],
+    loop: [1.006, 124.006],
     defaultVolume: 50,
   },
 

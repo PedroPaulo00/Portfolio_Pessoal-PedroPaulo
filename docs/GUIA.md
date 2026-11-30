@@ -125,11 +125,12 @@ import thumbMeuApp from '../assets/projetos/meu-app.webp';
 
 ### 6. Som de fundo
 
-- **Arquivo atual:** `src/assets/audio/som_fundo_novo.mp3` (3:25). O site toca só o trecho de **1:20 a 3:23** (`loop: [80, 203]`), em repetição sem fim e sem pausa entre as voltas. Os antigos `som-fundo.mp3` e `ambient-template.mp3` continuam na pasta, mas não entram no site (só arquivos importados em `portfolio.ts` são publicados).
+- **Arquivo atual:** `src/assets/audio/som-fundo-loop.mp3`, só o trecho de 1:19 a 3:24 da música original (`src/assets/originais/audio/som_fundo_novo.mp3`, 3:25, fora do site). O site repete sem fim e sem pausa o trecho de **1:20 a 3:23** do original, que no arquivo cortado fica em `loop: [1.006, 124.006]`. Cortar baixa ~1,5 MB a menos e ocupa ~40% menos memória (o navegador decodifica o arquivo inteiro).
 - **Para trocar:**
-  1. Coloque o seu arquivo (MP3 ou M4A) em `src/assets/audio/`.
-  2. Troque o `import somFundo …` em `portfolio.ts`.
-  3. Ajuste `sound.loop`: `[início, fim]` em segundos do trecho que se repete (1:20 = 80). O som já começa no início do trecho. Remova `loop` para repetir o arquivo inteiro.
+  1. Coloque o original em `src/assets/originais/audio/`.
+  2. Corte o trecho com 1 s de folga em cada ponta, sem perder qualidade: `python -I scripts/cut-mp3.py cut src/assets/originais/audio/<musica>.mp3 src/assets/audio/som-fundo-loop.mp3 <inicio-1> <fim+1>`. O script imprime o `inicio_real` do corte.
+  3. Ajuste `sound.loop` em `portfolio.ts`: `[ponto inicial - inicio_real, ponto final - inicio_real]`, em segundos. O som já começa no início do trecho. Sem corte, aponte o `import somFundo …` para o arquivo inteiro e use os segundos do original (1:20 = 80); remova `loop` para repetir o arquivo todo.
+  4. Ouça algumas voltas para conferir que a emenda não estala.
 - **Volume inicial:** `sound.defaultVolume` (0–100). O visitante ajusta no ícone de alto-falante da barra de tarefas, e a escolha fica salva no navegador.
 - **Quando toca:** a música acompanha a janela do portfólio. Começa quando a janela abre: sozinha, no fim da inicialização, ou depois, pelo ícone **Portfólio** ou por uma seção do menu Iniciar. Continua tocando com a janela **minimizada** e **para** quando a janela é **fechada**. Ao reabrir, toca de novo desde o início do trecho. Quando a página vai para **segundo plano** (trocar de aba, minimizar o navegador ou fechar o navegador embutido do Instagram), todo o som do site pausa (a música e o vídeo de inicialização); ao voltar, continua de onde parou. Como o visitante já clicou para ligar, o navegador libera o som. Se o visitante deixou o som mudo numa visita anterior, a música só carrega quando ele reativar o volume.
 - **Acessibilidade:** o 2º Tab mostra **"Silenciar som de fundo"** (WCAG 1.4.2).
@@ -346,6 +347,7 @@ src/
   lib/router.ts          rotas por hash + histórico
   lib/navigation.tsx     contexto de navegação e RouteLink
   lib/preferences.ts     tema e modo de vidro (persistência opcional)
+  lib/storage.ts         acesso seguro ao localStorage/sessionStorage (nunca lança erro)
   lib/ambient.ts         som de fundo em loop (Web Audio) + volume/mudo
   lib/spotify.tsx        busca compartilhada dos dados do Spotify
   data/spotify-demo.ts   dados de exemplo (só em desenvolvimento)
@@ -377,6 +379,7 @@ scripts/i18n-check.mjs   acusa texto de interface sem tradução
 src/i18n/                textos da interface (ui.ts), idioma (locale.ts) e conteúdo traduzido (content.ts)
 scripts/tech-icons.mjs   baixa os ícones das tecnologias (Devicon, Simple Icons)
 scripts/spotify-auth.mjs obtém o refresh token do Spotify
+scripts/cut-mp3.py       corta o som de fundo sem reencodar (veja "Som de fundo")
 scripts/generate-ambient.py gera o som de fundo template
 public/favicon.png       favicon (gerado do logo)
 ```
