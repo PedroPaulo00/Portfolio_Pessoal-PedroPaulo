@@ -718,7 +718,7 @@ export const portfolio: PortfolioData<'source'> = {
   // Política de privacidade (rota #privacidade). Revise se algo mudar no site
   // (ex.: um formulário de contato ou outra ferramenta de estatísticas).
   privacy: {
-    updated: '2026-11-29',
+    updated: '2026-11-30',
     intro: {
       pt: 'Este portfólio foi feito para ser visitado sem que você precise entregar dados pessoais. Esta página explica o que é guardado, por quem e por quê, de acordo com a Lei Geral de Proteção de Dados (LGPD).',
       en: 'This portfolio is designed so you can visit it without handing over personal data. This page explains what is stored, by whom and why, in line with Brazil’s General Data Protection Law (LGPD).',
@@ -728,8 +728,8 @@ export const portfolio: PortfolioData<'source'> = {
         title: { pt: 'O que fica no seu navegador', en: 'What stays in your browser' },
         paragraphs: [
           {
-            pt: 'O site guarda no seu navegador só preferências e diversão: tema, modo do vidro, idioma, volume da música e dos efeitos, o histórico de navegação entre as seções e os segredos que você já achou. Nada disso sai do seu aparelho, e você pode apagar tudo limpando os dados do site no navegador. Não uso cookies.',
-            en: 'The site keeps only preferences and fun stuff in your browser: theme, glass mode, language, music and effects volume, the navigation history between sections and the secrets you have found. None of it leaves your device, and you can delete it all by clearing the site data in your browser. I do not use cookies.',
+            pt: 'O site guarda no seu navegador só preferências e diversão: tema, modo do vidro, idioma, volume da música e dos efeitos, o modo de exibição dos projetos, o histórico de navegação entre as seções, os segredos que você já achou e se a sua visita já foi contada nesta sessão. Nada disso sai do seu aparelho, e você pode apagar tudo limpando os dados do site no navegador. Não uso cookies.',
+            en: 'The site keeps only preferences and fun stuff in your browser: theme, glass mode, language, music and effects volume, the projects view mode, the navigation history between sections, the secrets you have found and whether your visit has already been counted in this session. None of it leaves your device, and you can delete it all by clearing the site data in your browser. I do not use cookies.',
           },
         ],
       },
@@ -752,6 +752,10 @@ export const portfolio: PortfolioData<'source'> = {
           {
             pt: 'O site é hospedado pela Vercel. Como em qualquer servidor, ela recebe dados técnicos das requisições, como endereço IP e navegador, para entregar as páginas e protegê-las contra abusos, conforme a política de privacidade da própria Vercel.',
             en: 'The site is hosted by Vercel. As with any server, it receives technical request data, such as IP address and browser, to deliver the pages and protect them against abuse, under Vercel’s own privacy policy.',
+          },
+          {
+            pt: 'A Vercel e a Upstash são empresas estrangeiras, e os servidores delas podem ficar fora do Brasil. Por isso, esses dados técnicos e o código temporário do contador podem ser tratados em outros países, como permite a LGPD (art. 33), sob as garantias contratuais e as políticas de privacidade dessas empresas.',
+            en: 'Vercel and Upstash are foreign companies, and their servers may be located outside Brazil. So this technical data and the temporary counter code may be processed in other countries, as allowed by the LGPD (art. 33), under these companies’ contractual safeguards and privacy policies.',
           },
         ],
       },
