@@ -11,3 +11,7 @@ Thumbs.db
 docs/*.docx
 # Cache do Python (gerado ao rodar os scripts)
 __pycache__/
+
+# Variáveis de ambiente sem sufixo (.env) e configuração local da Vercel CLI
+.env
+.vercel/

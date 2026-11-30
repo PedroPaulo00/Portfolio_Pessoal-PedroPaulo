@@ -1,0 +1,19 @@
+# Finais de linha LF em todo lugar (o Prettier exige LF; sem isto, um clone no
+# Windows com core.autocrlf=true sai com CRLF e o `npm run check` falha).
+* text=auto eol=lf
+
+# Binários: nunca converter.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.mp3 binary
+*.mp4 binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.CR2 binary
+*.docx binary

@@ -266,8 +266,10 @@ npm run check
 
 - **Cache:** os arquivos de `/assets/` têm o hash no nome, então ficam guardados no navegador por 1 ano (`immutable`); visitas seguintes não baixam tudo de novo. O `index.html` continua sempre atualizado.
 - **Proteções:** `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` (o site não pode ser aberto dentro de outro site), `Referrer-Policy` e `Permissions-Policy` (câmera, microfone, localização e afins desligados; o site não usa).
-- **CSP (lista do que o site pode carregar):** está em **modo de relatório** (`Content-Security-Policy-Report-Only`): o navegador só avisa no console, não bloqueia nada. Libera o próprio site, as capas do Spotify (`*.scdn.co`, `*.spotifycdn.com`) e o player do Spotify (`open.spotify.com`). Foi testada valendo de verdade (Chromium e WebKit, com capas, prévia, visualização, vídeos, sons e efeitos) sem nenhum bloqueio.
+- **CSP (lista do que o site pode carregar):** está em **modo de relatório** (`Content-Security-Policy-Report-Only`): o navegador só avisa no console, não bloqueia nada. Libera o próprio site, as capas do Spotify (`*.scdn.co`, `*.spotifycdn.com`) e o player do Spotify (`open.spotify.com`). Foi testada valendo de verdade (Chromium e WebKit, com capas, prévia, visualização, vídeos, sons e efeitos) sem nenhum bloqueio. **Exceção conhecida:** a página 404 (`public/404.html`) tem um `<script>` embutido, que `script-src 'self'` bloquearia; antes de ativar a CSP, mova esse script para um arquivo próprio (ex.: `public/404.js`).
 - **Ativar a CSP de verdade:** depois do deploy, abra o site, use as abas e o console (F12) e confira que não aparece nenhum aviso "Content Security Policy". Se estiver limpo, troque a chave `Content-Security-Policy-Report-Only` por `Content-Security-Policy` no `vercel.json`. Se um recurso novo de outro domínio for adicionado no futuro (fonte, imagem, vídeo, iframe), inclua o domínio na diretiva certa (`img-src`, `media-src`, `frame-src`...).
+
+**Voltar a uma versão anterior (rollback):** na Vercel, **Deployments** → o deploy que funcionava → **⋯** → **Promote to Production** (ou **Instant Rollback**). Como não há banco com esquema nem migrações (só o total de visitas no Redis), voltar a qualquer versão é seguro. Depois, corrija no Git e publique de novo, para o repositório e o site não ficarem diferentes.
 
 **Licenças e marcas:**
 
@@ -362,8 +364,14 @@ src/
     sections/            HeroSection, ProjectsSection, ProjectCard, ProjectThumbnail,
                          AboutSection, SkillsSection, ContactSection
     ui/                  Orb, OrbButton, BrandMark, Icon, AeroDialog
-server/spotify.ts        núcleo do endpoint /api/spotify (credenciais só no servidor)
-api/spotify.ts           função serverless da Vercel
+  data/spotifyFavorites.ts  top 10 do Spotify (lido também pelo servidor)
+  lib/visits.ts          contador de visitas no Início
+  lib/eggBus.ts, eggs.ts easter eggs e efeitos; components/eggs/ desenha os efeitos
+  lib/achievements.ts    conquistas dos segredos achados
+  components/ui/ErrorBoundary.tsx  isola falhas (seção, efeitos, site inteiro)
+server/spotify.ts        núcleo de /api/spotify e /api/spotify-favorites (credenciais só no servidor)
+server/visits.ts         núcleo de /api/visits (Upstash Redis)
+api/                     funções serverless da Vercel (spotify, spotify-favorites, visits)
 scripts/placeholders.mjs relatório de conteúdo provisório
 scripts/i18n-check.mjs   acusa texto de interface sem tradução
 src/i18n/                textos da interface (ui.ts), idioma (locale.ts) e conteúdo traduzido (content.ts)
@@ -385,7 +393,6 @@ public/favicon.png       favicon (gerado do logo)
 Fora do escopo da V1:
 
 - **Imagens:** gerar miniaturas otimizadas automaticamente (vários tamanhos com `srcset`).
-- **SEO:** metadados Open Graph e cartão de prévia para redes sociais; `sitemap`.
 - **Detalhes do projeto:** página própria para cada projeto, em rota `#projetos/<id>` (hoje a galeria fica na janela Detalhes).
 - **Testes:** testes de ponta a ponta versionados no repositório (Playwright + axe), executados em CI.
 - **Navegadores:** conferir em Safari (iOS/macOS) e Firefox reais. As listras do título usam fundo fixo, que o Safari para iPhone não suporta.
