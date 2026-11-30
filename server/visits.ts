@@ -31,7 +31,31 @@ const HEADERS = {
   'Cache-Control': 'no-store',
 };
 
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: HEADERS });
+const json = (body: unknown, status = 200, headers: Record<string, string> = HEADERS) =>
+  new Response(JSON.stringify(body), { status, headers });
+
+/**
+ * O GET só lê o total, igual para todos: a borda da Vercel guarda a resposta por
+ * até 60 s. Assim, recarregar sem parar não vira uma consulta ao banco por vez.
+ */
+const GET_HEADERS = {
+  ...HEADERS,
+  'Cache-Control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=300',
+};
+
+/**
+ * POST vindo de outro site (o navegador manda o cabeçalho Origin): recusado.
+ * Sem Origin (ex.: curl) segue valendo o limite de uma contagem por endereço.
+ */
+function foreignOrigin(request: Request): boolean {
+  const origin = request.headers.get('origin');
+  if (!origin) return false;
+  try {
+    return new URL(origin).host !== new URL(request.url).host;
+  } catch {
+    return true;
+  }
+}
 
 interface Store {
   readonly command: (...args: (string | number)[]) => Promise<unknown>;
@@ -110,6 +134,7 @@ export async function handleVisitsRequest(request: Request, env: VisitsEnv, allo
   if (!store) return json({ error: 'not-configured' }, 503);
   try {
     if (request.method === 'POST') {
+      if (foreignOrigin(request)) return json({ error: 'origin' }, 403);
       const fresh = await store.command(
         'SET',
         await visitorKey(request, store.secret),
@@ -121,7 +146,9 @@ export async function handleVisitsRequest(request: Request, env: VisitsEnv, allo
       if (fresh === 'OK') return json({ count: Number(await store.command('INCR', COUNT_KEY)), counted: true });
       return json({ count: Number((await store.command('GET', COUNT_KEY)) ?? 0), counted: false });
     }
-    if (request.method === 'GET') return json({ count: Number((await store.command('GET', COUNT_KEY)) ?? 0) });
+    if (request.method === 'GET') {
+      return json({ count: Number((await store.command('GET', COUNT_KEY)) ?? 0) }, 200, GET_HEADERS);
+    }
     return json({ error: 'method' }, 405);
   } catch (error) {
     console.error('[visitas]', error);

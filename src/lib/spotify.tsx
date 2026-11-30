@@ -4,7 +4,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { SpotifyConfig } from '../types/portfolio';
-import type { SpotifySnapshot } from '../types/spotify';
+import type { SpotifyFavorites, SpotifySnapshot } from '../types/spotify';
 
 export type SpotifyState =
   | { readonly status: 'disabled' }
@@ -48,6 +48,19 @@ export function isSnapshot(value: unknown): value is SpotifySnapshot {
       nowPlaying === undefined ||
       (typeof nowPlaying === 'object' && !!nowPlaying.track && typeof nowPlaying.track === 'object'))
   );
+}
+
+/** Confere a resposta de /api/spotify-favorites: listas de itens com `id` e `name` em texto. */
+export function isFavorites(value: unknown): value is SpotifyFavorites {
+  if (!value || typeof value !== 'object') return false;
+  const v = value as Record<string, unknown>;
+  const items = (list: unknown) =>
+    Array.isArray(list) &&
+    list.every((item) => {
+      const o = item as Record<string, unknown> | null;
+      return !!o && typeof o === 'object' && typeof o.id === 'string' && typeof o.name === 'string';
+    });
+  return items(v.tracks) && items(v.artists) && (v.albums === undefined || Array.isArray(v.albums));
 }
 
 async function loadDemo(): Promise<SpotifySnapshot> {

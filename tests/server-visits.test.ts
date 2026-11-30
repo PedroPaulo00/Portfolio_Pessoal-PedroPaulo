@@ -23,6 +23,26 @@ describe('/api/visits com o contador em memória (npm run dev)', () => {
     expect(await (await handle(visit('3.3.3.3', 'GET'), {}, true)).json()).toEqual({ count: 2 });
   });
 
+  it('recusa contagem vinda de outro site (Origin diferente) com 403', async () => {
+    const handle = await load();
+    const foreign = new Request('https://meusite.example/api/visits', {
+      method: 'POST',
+      headers: { 'x-real-ip': '1.1.1.1', origin: 'https://outro.example' },
+    });
+    expect((await handle(foreign, {}, true)).status).toBe(403);
+    const own = new Request('https://meusite.example/api/visits', {
+      method: 'POST',
+      headers: { 'x-real-ip': '1.1.1.1', origin: 'https://meusite.example' },
+    });
+    expect(await (await handle(own, {}, true)).json()).toEqual({ count: 1, counted: true });
+  });
+
+  it('o GET pode ficar em cache na borda; o POST nunca', async () => {
+    const handle = await load();
+    expect((await handle(visit('1.1.1.1', 'GET'), {}, true)).headers.get('cache-control')).toContain('s-maxage=60');
+    expect((await handle(visit('1.1.1.1'), {}, true)).headers.get('cache-control')).toBe('no-store');
+  });
+
   it('recusa outros métodos com 405', async () => {
     const handle = await load();
     const response = await handle(visit('1.1.1.1', 'DELETE'), {}, true);

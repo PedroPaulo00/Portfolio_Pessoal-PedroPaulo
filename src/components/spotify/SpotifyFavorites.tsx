@@ -3,6 +3,7 @@ import { portfolio } from '../../data/portfolio';
 import { favoriteIds } from '../../data/spotifyFavorites';
 import { useI18n } from '../../i18n/I18n';
 import { duckAmbient } from '../../lib/ambient';
+import { isFavorites } from '../../lib/spotify';
 import type { SpotifyFavorites as Favorites } from '../../types/spotify';
 import { Orb } from '../ui/Orb';
 import { Artists, Artwork, SpotifyLinkOut } from './SpotifyParts';
@@ -51,7 +52,10 @@ export function SpotifyFavorites() {
     fetch(`${config.endpoint}?${query}`, { signal: controller.signal, headers: { Accept: 'application/json' } })
       .then(async (response) => {
         if (!response.ok) throw new Error(String(response.status));
-        setState({ status: 'ready', data: (await response.json()) as Favorites });
+        const data: unknown = await response.json();
+        // Formato inesperado (ex.: página de erro da hospedagem): trata como falha.
+        if (!isFavorites(data)) throw new Error('formato inesperado');
+        setState({ status: 'ready', data });
       })
       .catch((error: unknown) => {
         if (!controller.signal.aborted) setState({ status: 'error' });
@@ -80,136 +84,137 @@ export function SpotifyFavorites() {
         {t.myTop10}
       </h2>
       <p className="sp-top__note">{t.top10Note}</p>
+      {/* Na falha, só o aviso: as vagas "Em breve" dariam a entender que a lista está vazia. */}
       {state.status === 'error' ? (
         <p className="sp-section__message" role="status">
           {t.spotifyUnreachable}
         </p>
-      ) : null}
-
-      <div className="sp-top__columns">
-        <div>
-          <h3 className="sp-subtitle">{t.top10Tracks}</h3>
-          <ol className="sp-fav-tracks">
-            {tracks.length > 0
-              ? tracks.map((track, index) => (
-                  <li
-                    key={track.id}
-                    className={
-                      [track.image ? 'has-backdrop' : '', preview === track.id ? 'is-open' : ''].join(' ').trim() ||
-                      undefined
-                    }
-                  >
-                    {track.image ? (
-                      <span
-                        className="sp-fav-tracks__backdrop"
-                        style={{ backgroundImage: `url("${track.image}")` }}
-                        aria-hidden="true"
-                      />
-                    ) : null}
-                    <div className="sp-fav-track">
-                      <span className="sp-track__index" aria-hidden="true">
-                        {index + 1}
-                      </span>
-                      <Artwork src={track.image} size={44} />
-                      <SpotifyLinkOut href={track.url} className="sp-fav-track__text">
-                        <span className="sp-track__name">
-                          <span className="sr-only">{t.rank(index + 1)}</span>
-                          {track.name}
-                        </span>
-                        <span className="sp-track__artists">
-                          <Artists artists={track.artists} />
-                        </span>
-                      </SpotifyLinkOut>
-                      <button
-                        type="button"
-                        className="sp-preview-button orb-host"
-                        aria-expanded={preview === track.id}
-                        aria-label={preview === track.id ? t.closePreview(track.name) : t.playPreview(track.name)}
-                        title={preview === track.id ? t.closePreview(track.name) : t.playPreview(track.name)}
-                        onClick={() => setPreview(preview === track.id ? null : track.id)}
-                      >
-                        <Orb variant={9} tone="green" size={40}>
-                          {preview === track.id ? PREVIEW_STOP : PREVIEW_PLAY}
-                        </Orb>
-                      </button>
-                    </div>
-                    {preview === track.id ? (
-                      <iframe
-                        className="sp-embed"
-                        title={t.playPreview(track.name)}
-                        src={`https://open.spotify.com/embed/track/${track.id}?utm_source=generator&theme=0`}
-                        width="100%"
-                        height="80"
-                        loading="lazy"
-                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                      />
-                    ) : null}
-                  </li>
-                ))
-              : Array.from({ length: SLOTS }, (_, index) => (
-                  <li key={index}>
-                    <div
-                      className={`sp-fav-track sp-fav-track--slot${state.status === 'loading' ? ' is-loading' : ''}`}
+      ) : (
+        <div className="sp-top__columns">
+          <div>
+            <h3 className="sp-subtitle">{t.top10Tracks}</h3>
+            <ol className="sp-fav-tracks">
+              {tracks.length > 0
+                ? tracks.map((track, index) => (
+                    <li
+                      key={track.id}
+                      className={
+                        [track.image ? 'has-backdrop' : '', preview === track.id ? 'is-open' : ''].join(' ').trim() ||
+                        undefined
+                      }
                     >
-                      <span className="sp-track__index" aria-hidden="true">
-                        {index + 1}
-                      </span>
-                      <span className="sp-slot-art" aria-hidden="true" />
-                      <span className="sp-slot-text">{t.comingSoon}</span>
-                    </div>
-                  </li>
-                ))}
-          </ol>
-        </div>
-
-        <div>
-          <h3 className="sp-subtitle">{t.top10Artists}</h3>
-          <ol className="sp-artists sp-fav-artists">
-            {artists.length > 0
-              ? artists.map((artist, index) => {
-                  const backdrop = backdropOf(artist.id);
-                  return (
-                    <li key={artist.id} className={backdrop ? 'has-backdrop' : undefined}>
-                      {backdrop ? (
+                      {track.image ? (
                         <span
-                          className="sp-fav-artists__backdrop"
-                          style={{ backgroundImage: `url("${backdrop}")` }}
+                          className="sp-fav-tracks__backdrop"
+                          style={{ backgroundImage: `url("${track.image}")` }}
                           aria-hidden="true"
                         />
                       ) : null}
-                      <SpotifyLinkOut href={artist.url} className="sp-artist">
-                        <span className="sp-fav-artists__photo">
-                          <Artwork src={artist.image} size={96} round />
-                          <span className="sp-fav-artists__rank" aria-hidden="true">
-                            <Orb variant={9} tone="green" size={34}>
-                              {index + 1}
-                            </Orb>
-                          </span>
-                        </span>
-                        <span className="sp-artist__name">
-                          <span className="sr-only">{t.rank(index + 1)}</span>
-                          {artist.name}
-                        </span>
-                      </SpotifyLinkOut>
-                    </li>
-                  );
-                })
-              : Array.from({ length: SLOTS }, (_, index) => (
-                  <li key={index}>
-                    <div className={`sp-artist sp-artist--slot${state.status === 'loading' ? ' is-loading' : ''}`}>
-                      <span className="sp-fav-artists__photo">
-                        <span className="sp-slot-art sp-slot-art--round" aria-hidden="true" />
-                        <span className="sp-fav-artists__rank" aria-hidden="true">
+                      <div className="sp-fav-track">
+                        <span className="sp-track__index" aria-hidden="true">
                           {index + 1}
                         </span>
-                      </span>
-                      <span className="sp-artist__name">{t.comingSoon}</span>
-                    </div>
-                  </li>
-                ))}
-          </ol>
+                        <Artwork src={track.image} size={44} />
+                        <SpotifyLinkOut href={track.url} className="sp-fav-track__text">
+                          <span className="sp-track__name">
+                            <span className="sr-only">{t.rank(index + 1)}</span>
+                            {track.name}
+                          </span>
+                          <span className="sp-track__artists">
+                            <Artists artists={track.artists} />
+                          </span>
+                        </SpotifyLinkOut>
+                        <button
+                          type="button"
+                          className="sp-preview-button orb-host"
+                          aria-expanded={preview === track.id}
+                          aria-label={preview === track.id ? t.closePreview(track.name) : t.playPreview(track.name)}
+                          title={preview === track.id ? t.closePreview(track.name) : t.playPreview(track.name)}
+                          onClick={() => setPreview(preview === track.id ? null : track.id)}
+                        >
+                          <Orb variant={9} tone="green" size={40}>
+                            {preview === track.id ? PREVIEW_STOP : PREVIEW_PLAY}
+                          </Orb>
+                        </button>
+                      </div>
+                      {preview === track.id ? (
+                        <iframe
+                          className="sp-embed"
+                          title={t.playPreview(track.name)}
+                          src={`https://open.spotify.com/embed/track/${track.id}?utm_source=generator&theme=0`}
+                          width="100%"
+                          height="80"
+                          loading="lazy"
+                          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                        />
+                      ) : null}
+                    </li>
+                  ))
+                : Array.from({ length: SLOTS }, (_, index) => (
+                    <li key={index}>
+                      <div
+                        className={`sp-fav-track sp-fav-track--slot${state.status === 'loading' ? ' is-loading' : ''}`}
+                      >
+                        <span className="sp-track__index" aria-hidden="true">
+                          {index + 1}
+                        </span>
+                        <span className="sp-slot-art" aria-hidden="true" />
+                        <span className="sp-slot-text">{t.comingSoon}</span>
+                      </div>
+                    </li>
+                  ))}
+            </ol>
+          </div>
+
+          <div>
+            <h3 className="sp-subtitle">{t.top10Artists}</h3>
+            <ol className="sp-artists sp-fav-artists">
+              {artists.length > 0
+                ? artists.map((artist, index) => {
+                    const backdrop = backdropOf(artist.id);
+                    return (
+                      <li key={artist.id} className={backdrop ? 'has-backdrop' : undefined}>
+                        {backdrop ? (
+                          <span
+                            className="sp-fav-artists__backdrop"
+                            style={{ backgroundImage: `url("${backdrop}")` }}
+                            aria-hidden="true"
+                          />
+                        ) : null}
+                        <SpotifyLinkOut href={artist.url} className="sp-artist">
+                          <span className="sp-fav-artists__photo">
+                            <Artwork src={artist.image} size={96} round />
+                            <span className="sp-fav-artists__rank" aria-hidden="true">
+                              <Orb variant={9} tone="green" size={34}>
+                                {index + 1}
+                              </Orb>
+                            </span>
+                          </span>
+                          <span className="sp-artist__name">
+                            <span className="sr-only">{t.rank(index + 1)}</span>
+                            {artist.name}
+                          </span>
+                        </SpotifyLinkOut>
+                      </li>
+                    );
+                  })
+                : Array.from({ length: SLOTS }, (_, index) => (
+                    <li key={index}>
+                      <div className={`sp-artist sp-artist--slot${state.status === 'loading' ? ' is-loading' : ''}`}>
+                        <span className="sp-fav-artists__photo">
+                          <span className="sp-slot-art sp-slot-art--round" aria-hidden="true" />
+                          <span className="sp-fav-artists__rank" aria-hidden="true">
+                            {index + 1}
+                          </span>
+                        </span>
+                        <span className="sp-artist__name">{t.comingSoon}</span>
+                      </div>
+                    </li>
+                  ))}
+            </ol>
+          </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }
