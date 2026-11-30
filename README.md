@@ -63,7 +63,8 @@ Sem as credenciais do Spotify, a aba mostra dados de exemplo durante o desenvolv
 | `npm run dev`          | servidor de desenvolvimento                                                |
 | `npm run build`        | checagem de tipos + build de produção em `dist/`                           |
 | `npm run preview`      | serve o build localmente (com as funções do Spotify e das visitas)         |
-| `npm run check`        | lint, verificação de traduções, formatação e build                         |
+| `npm run check`        | lint, traduções, formatação, testes, tipos e build                         |
+| `npm test`             | testes automatizados (Vitest)                                              |
 | `npm run i18n:check`   | acusa texto de interface escrito fora das traduções                        |
 | `npm run images`       | gera as imagens otimizadas a partir dos originais (Python + Pillow)        |
 | `npm run tech-icons`   | baixa os ícones das tecnologias (Devicon e Simple Icons)                   |

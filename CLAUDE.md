@@ -4,7 +4,8 @@ Portfólio pessoal (React 19 + TypeScript strict + Vite 8, CSS puro) apresentado
 
 ## Critério de pronto
 
-- `npm run check` precisa passar (lint, i18n, Prettier, typecheck e build).
+- `npm run check` precisa passar (lint, i18n, Prettier, testes, typecheck e build). O CI do GitHub roda o mesmo comando.
+- Mudou `server/`, `src/lib/router.ts`, `src/lib/storage.ts` ou `src/data/spotifyFavorites.ts`? Ajuste ou acrescente o teste em `tests/`. Rede sempre simulada (`stubFetch` em `tests/helpers.ts`).
 - Antes de publicar, `npm run placeholders` deve dizer "Nenhum placeholder encontrado."
 
 ## Regras do projeto

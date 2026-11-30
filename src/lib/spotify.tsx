@@ -33,7 +33,7 @@ export function useSpotifyRefresh(): SpotifyRefresh {
 }
 
 /** Confere o essencial do formato antes de usar (o resto do código confia nele). */
-function isSnapshot(value: unknown): value is SpotifySnapshot {
+export function isSnapshot(value: unknown): value is SpotifySnapshot {
   if (!value || typeof value !== 'object') return false;
   const v = value as Record<string, unknown>;
   const profile = v.profile as Record<string, unknown> | null | undefined;

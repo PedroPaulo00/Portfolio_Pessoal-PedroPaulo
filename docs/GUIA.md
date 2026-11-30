@@ -15,7 +15,8 @@ npm install
 npm run dev           # desenvolvimento em http://localhost:5173
 npm run build         # typecheck + build de produção em dist/
 npm run preview       # serve o build localmente
-npm run check         # lint + formatação + typecheck + build (rode antes de publicar)
+npm run check         # lint + traduções + formatação + testes + typecheck + build (rode antes de publicar)
+npm test              # só os testes (tests/, Vitest); npm run test:watch roda a cada mudança
 npm run placeholders  # lista o conteúdo provisório que ainda falta trocar
 npm run spotify:auth  # uma vez: gera o token do Spotify (veja "Spotify")
 npm run images        # regenera as imagens otimizadas a partir de src/assets/originais/
@@ -380,6 +381,8 @@ src/i18n/                textos da interface (ui.ts), idioma (locale.ts) e conte
 scripts/tech-icons.mjs   baixa os ícones das tecnologias (Devicon, Simple Icons)
 scripts/spotify-auth.mjs obtém o refresh token do Spotify
 scripts/cut-mp3.py       corta o som de fundo sem reencodar (veja "Som de fundo")
+tests/                   testes (Vitest): rotas, top 10, storage, /api/spotify e /api/visits com rede simulada
+.github/workflows/       CI: roda npm run check a cada push e pull request
 scripts/generate-ambient.py gera o som de fundo template
 public/favicon.png       favicon (gerado do logo)
 ```
