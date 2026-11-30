@@ -5,6 +5,10 @@
 
 :root {
   --taskbar-height: 40px;
+  /* A barra de tarefas é fixa: ao rolar sozinho até um elemento (Tab, âncoras,
+     scrollIntoView), o navegador deixa essa folga embaixo para o foco nunca
+     ficar escondido atrás dela (WCAG 2.4.11). */
+  scroll-padding-bottom: calc(var(--taskbar-height) + 16px + env(safe-area-inset-bottom, 0px));
 }
 
 .desktop-backdrop {

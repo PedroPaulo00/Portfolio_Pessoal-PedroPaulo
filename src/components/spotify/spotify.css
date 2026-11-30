@@ -6,7 +6,8 @@
 
 :root {
   --sp-green: #1db954;
-  --sp-green-dark: #128a3e;
+  /* Verde de texto: 5,2:1 ou mais nos fundos claros do site (o anterior ficava em 4,0). */
+  --sp-green-dark: #0b6e30;
 }
 [data-theme='dark'] {
   --sp-green-dark: #3fd57a;

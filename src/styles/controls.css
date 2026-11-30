@@ -237,7 +237,8 @@
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--status) 30%, transparent);
 }
 .badge--status-concluido {
-  --status: #1f7a32;
+  /* #1a6b2b: 5,4:1 até no fundo mais escuro dos cartões (o anterior ficava em 4,3). */
+  --status: #1a6b2b;
 }
 .badge--status-em-andamento {
   --status: #9a5b00;
