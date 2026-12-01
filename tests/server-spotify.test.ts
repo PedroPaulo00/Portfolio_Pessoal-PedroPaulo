@@ -199,8 +199,8 @@ describe('/api/spotify-favorites', () => {
       ],
     ]);
     const body = await (await handleSpotifyFavoritesRequest(ENV)).json();
-    expect(body.tracks).toHaveLength(10);
-    expect(net.calls.filter((u) => u.startsWith(`${API}/tracks/`))).toHaveLength(10);
+    expect(body.tracks).toHaveLength(FAVORITE_TRACKS.length);
+    expect(net.calls.filter((u) => u.startsWith(`${API}/tracks/`))).toHaveLength(FAVORITE_TRACKS.length);
   });
 });
 

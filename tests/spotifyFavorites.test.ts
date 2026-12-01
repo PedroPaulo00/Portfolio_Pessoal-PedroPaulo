@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { FAVORITE_ARTISTS, FAVORITE_TRACKS, favoriteIds, spotifyId } from '../src/data/spotifyFavorites';
+import {
+  FAVORITE_ARTISTS,
+  FAVORITE_TRACKS,
+  favoriteIds,
+  MAX_ARTISTS,
+  MAX_TRACKS,
+  spotifyId,
+} from '../src/data/spotifyFavorites';
 
 const ID = '3xXJHuTxbSF69tfqg061iT';
 
@@ -25,9 +32,11 @@ describe('favoriteIds', () => {
     expect(favoriteIds([ID, 'lixo', ID, other], []).tracks).toEqual([ID, other]);
   });
 
-  it('limita a 10 de cada', () => {
-    const many = Array.from({ length: 15 }, (_, i) => `${'a'.repeat(20)}${String(i).padStart(2, '0')}`);
-    expect(favoriteIds(many, []).tracks).toHaveLength(10);
+  it('limita a 14 músicas e 10 artistas', () => {
+    const many = Array.from({ length: 20 }, (_, i) => `${'a'.repeat(20)}${String(i).padStart(2, '0')}`);
+    expect(favoriteIds(many, many).tracks).toHaveLength(MAX_TRACKS);
+    expect(favoriteIds(many, many).artists).toHaveLength(MAX_ARTISTS);
+    expect([MAX_TRACKS, MAX_ARTISTS]).toEqual([14, 10]);
   });
 
   it('liga cada artista ao álbum da capa de fundo', () => {
@@ -39,8 +48,11 @@ describe('favoriteIds', () => {
     expect(ids.albumOf.get(artist)).toBe(album);
   });
 
-  it('a lista publicada é válida: 10 músicas e 10 artistas, todos com ID', () => {
+  it('a lista publicada é válida: 14 músicas e 10 artistas, todos com ID e sem repetição', () => {
+    expect(FAVORITE_TRACKS).toHaveLength(MAX_TRACKS);
+    expect(FAVORITE_ARTISTS).toHaveLength(MAX_ARTISTS);
     const ids = favoriteIds(FAVORITE_TRACKS, FAVORITE_ARTISTS);
+    expect(ids.albums).toHaveLength(MAX_ARTISTS);
     expect(ids.tracks).toHaveLength(FAVORITE_TRACKS.length);
     expect(ids.artists).toHaveLength(FAVORITE_ARTISTS.length);
   });

@@ -375,7 +375,7 @@ src/
     sections/            HeroSection, ProjectsSection, ProjectCard, ProjectThumbnail,
                          AboutSection, SkillsSection, ContactSection
     ui/                  Orb, OrbButton, BrandMark, Icon, AeroDialog
-  data/spotifyFavorites.ts  top 10 do Spotify (lido também pelo servidor)
+  data/spotifyFavorites.ts  preferidos do Spotify: 14 músicas e 10 artistas (lido também pelo servidor)
   lib/visits.ts          contador de visitas no Início
   lib/eggBus.ts, eggs.ts easter eggs e efeitos; components/eggs/ desenha os efeitos
   lib/achievements.ts    conquistas dos segredos achados
@@ -389,7 +389,7 @@ src/i18n/                textos da interface (ui.ts), idioma (locale.ts) e conte
 scripts/tech-icons.mjs   baixa os ícones das tecnologias (Devicon, Simple Icons)
 scripts/spotify-auth.mjs obtém o refresh token do Spotify
 scripts/cut-mp3.py       corta o som de fundo sem reencodar (veja "Som de fundo")
-tests/                   testes (Vitest): rotas, top 10, storage, /api/spotify e /api/visits com rede simulada
+tests/                   testes (Vitest): rotas, preferidos do Spotify, storage, /api/spotify e /api/visits com rede simulada
 .github/workflows/       CI: roda npm run check a cada push e pull request
 scripts/generate-ambient.py gera o som de fundo template
 public/favicon.png       favicon (gerado do logo)
@@ -411,14 +411,14 @@ Fora do escopo da V1:
 - **Testes:** testes de ponta a ponta versionados no repositório (Playwright + axe), executados em CI.
 - **Navegadores:** conferir em Safari (iOS/macOS) e Firefox reais. As listras do título usam fundo fixo, que o Safari para iPhone não suporta.
 
-### Sobre, Início, Tecnologias e top 10 do Spotify (atualização)
+### Sobre, Início, Tecnologias e preferidos do Spotify (atualização)
 
 - **Foto do Início:** `originais/profile/foto_tela_inicial.jpg` (recorte em `PHOTO_CROP`, no `optimize-images.py`). A mesma foto aparece no menu Iniciar e na ficha do Sobre.
 - **Destaque do TCC no Início:** `featured` no `portfolio.ts`, com a foto `foto_tcc.jpg` (gerada como `profile/foto-tcc.webp`), um título, um texto e o botão "Ver o projeto".
 - **Sobre:** cartões separados. A **ficha rápida** (`about.facts`) só mostra os itens com `value`: preencha "Nasci em" e "Moro em" para eles aparecerem. O **carrossel** (`about.photos`) mostra 5 vagas "foto em breve" enquanto estiver vazio. Para adicionar fotos: coloque a imagem em `src/assets/`, importe no topo do `portfolio.ts` e acrescente `{ src, alt }`.
 - **Tecnologias:** clicar num item abre uma explicação curta, logo abaixo dele. Os textos ficam em `src/data/skillInfo.ts`, em português e inglês. Os itens de Design e IHC têm ícones próprios em `src/assets/tech/`.
-- **Spotify, meu top 10:** cole os links do Spotify (Compartilhar → Copiar link) em `FAVORITE_TRACKS` e `FAVORITE_ARTISTS`, no `src/data/spotifyFavorites.ts`, na ordem. O servidor lê o mesmo arquivo e só busca no Spotify o que estiver lá (ninguém consegue usar a função para gastar a cota com outras músicas). Capas, nomes e fotos dos artistas vêm do Spotify pela função `/api/spotify-favorites`, com cache de um dia. Cada música tem um botão de prévia que abre o player oficial do Spotify, e a música de fundo do site se cala enquanto ele está aberto. Sem lista, aparecem 10 vagas "em breve". A aba não mostra mais "Mais ouvidos nas últimas 4 semanas".
+- **Spotify, meus preferidos (top 14 músicas e top 10 artistas):** cole os links do Spotify (Compartilhar → Copiar link) em `FAVORITE_TRACKS` e `FAVORITE_ARTISTS`, no `src/data/spotifyFavorites.ts`, na ordem. O servidor lê o mesmo arquivo e só busca no Spotify o que estiver lá (ninguém consegue usar a função para gastar a cota com outras músicas). Capas, nomes e fotos dos artistas vêm do Spotify pela função `/api/spotify-favorites`, com cache de um dia. Cada música tem um botão de prévia que abre o player oficial do Spotify, e a música de fundo do site se cala enquanto ele está aberto. Sem lista, aparecem 10 vagas "em breve". A aba não mostra mais "Mais ouvidos nas últimas 4 semanas".
 - **Botão de artigo com confirmação:** em `portfolio.ts`, um projeto aceita `articleUrl` (hoje, o artigo do TCC no Aquanauta). O botão "Artigo do TCC" aparece no cartão e nos detalhes e abre uma janela "Abrir link externo" antes de sair do site; o link abre em nova aba só se o visitante escolher Continuar. Confira se o arquivo do Drive está compartilhado como "qualquer pessoa com o link".
 - **Ficha do Sobre:** "Natural de" mostra Guarapuava, Paraná - Brasil (`about.facts`).
 - **Fundo animado do destaque do TCC (Início):** o GIF `originais/profile/fundo_telainicial_aquanauta.gif` vira o vídeo `src/assets/video/fundo-tcc.mp4` (sem som, em loop), bem mais leve que o GIF. Para trocar, gere o vídeo de novo com `ffmpeg -i fundo_telainicial_aquanauta.gif -an -c:v libx264 -pix_fmt yuv420p -crf 27 -preset slow -movflags +faststart src/assets/video/fundo-tcc.mp4` e rode `npm run images` (gera o 1º quadro, `profile/fundo-tcc.webp`, que aparece enquanto o vídeo carrega e para quem pede menos animação).
-- **Fundo dos artistas do top 10:** cada artista em `FAVORITE_ARTISTS` (`src/data/spotifyFavorites.ts`) é `{ artist, album }`. A capa do `album` (ID ou link do álbum no Spotify: Compartilhar → Copiar link do álbum) vira o fundo do ladrilho, escurecida embaixo para o nome ficar legível. Sem `album`, o ladrilho fica com o fundo normal. A API do Spotify não oferece outras fotos do artista além da de perfil, por isso o fundo usa a capa de um álbum.
+- **Fundo dos artistas preferidos:** cada artista em `FAVORITE_ARTISTS` (`src/data/spotifyFavorites.ts`) é `{ artist, album }`. A capa do `album` (ID ou link do álbum no Spotify: Compartilhar → Copiar link do álbum) vira o fundo do ladrilho, escurecida embaixo para o nome ficar legível. Sem `album`, o ladrilho fica com o fundo normal. A API do Spotify não oferece outras fotos do artista além da de perfil, por isso o fundo usa a capa de um álbum.

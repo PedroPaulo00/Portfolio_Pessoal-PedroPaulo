@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { portfolio } from '../../data/portfolio';
-import { favoriteIds } from '../../data/spotifyFavorites';
+import { favoriteIds, MAX_ARTISTS, MAX_TRACKS } from '../../data/spotifyFavorites';
 import { useI18n } from '../../i18n/I18n';
 import { duckAmbient } from '../../lib/ambient';
 import { isFavorites } from '../../lib/spotify';
@@ -20,8 +20,6 @@ const PREVIEW_STOP = (
   </svg>
 );
 
-const SLOTS = 10;
-
 type State =
   | { readonly status: 'empty' }
   | { readonly status: 'loading' }
@@ -29,10 +27,10 @@ type State =
   | { readonly status: 'error' };
 
 /**
- * Meu top 10: as músicas e os artistas escolhidos pelo dono (spotifyFavorites.ts), com capa, nome e foto vindos do Spotify. Cada música tem
+ * Meus preferidos (top 14 músicas e top 10 artistas): escolhidos pelo dono (spotifyFavorites.ts), com capa, nome e foto vindos do Spotify. Cada música tem
  * uma prévia: o player oficial do Spotify, carregado só quando pedido (um de
  * cada vez), e a música de fundo do site se cala enquanto ele está aberto.
- * Sem lista ainda, mostra as 10 vagas "em breve".
+ * Sem lista ainda, mostra as vagas "em breve".
  */
 export function SpotifyFavorites() {
   const { t } = useI18n();
@@ -59,7 +57,7 @@ export function SpotifyFavorites() {
       })
       .catch((error: unknown) => {
         if (!controller.signal.aborted) setState({ status: 'error' });
-        if (!(error instanceof DOMException)) console.warn('[spotify top 10]', error);
+        if (!(error instanceof DOMException)) console.warn('[spotify preferidos]', error);
       });
     return () => controller.abort();
   }, [hasList, config, query]);
@@ -81,9 +79,9 @@ export function SpotifyFavorites() {
   return (
     <section className="sp-top" aria-labelledby="sp-top-title">
       <h2 id="sp-top-title" className="group-title sp-top__title">
-        {t.myTop10}
+        {t.myFavorites}
       </h2>
-      <p className="sp-top__note">{t.top10Note}</p>
+      <p className="sp-top__note">{t.favoritesNote}</p>
       {/* Na falha, só o aviso: as vagas "Em breve" dariam a entender que a lista está vazia. */}
       {state.status === 'error' ? (
         <p className="sp-section__message" role="status">
@@ -92,7 +90,7 @@ export function SpotifyFavorites() {
       ) : (
         <div className="sp-top__columns">
           <div>
-            <h3 className="sp-subtitle">{t.top10Tracks}</h3>
+            <h3 className="sp-subtitle">{t.favoriteTracks}</h3>
             <ol className="sp-fav-tracks">
               {tracks.length > 0
                 ? tracks.map((track, index) => (
@@ -150,7 +148,7 @@ export function SpotifyFavorites() {
                       ) : null}
                     </li>
                   ))
-                : Array.from({ length: SLOTS }, (_, index) => (
+                : Array.from({ length: MAX_TRACKS }, (_, index) => (
                     <li key={index}>
                       <div
                         className={`sp-fav-track sp-fav-track--slot${state.status === 'loading' ? ' is-loading' : ''}`}
@@ -167,7 +165,7 @@ export function SpotifyFavorites() {
           </div>
 
           <div>
-            <h3 className="sp-subtitle">{t.top10Artists}</h3>
+            <h3 className="sp-subtitle">{t.favoriteArtists}</h3>
             <ol className="sp-artists sp-fav-artists">
               {artists.length > 0
                 ? artists.map((artist, index) => {
@@ -198,7 +196,7 @@ export function SpotifyFavorites() {
                       </li>
                     );
                   })
-                : Array.from({ length: SLOTS }, (_, index) => (
+                : Array.from({ length: MAX_ARTISTS }, (_, index) => (
                     <li key={index}>
                       <div className={`sp-artist sp-artist--slot${state.status === 'loading' ? ' is-loading' : ''}`}>
                         <span className="sp-fav-artists__photo">

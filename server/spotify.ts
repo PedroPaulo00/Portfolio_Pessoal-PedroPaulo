@@ -158,7 +158,7 @@ async function getJson(token: string, path: string): Promise<unknown> {
 /**
  * Perfil e playlists mudam devagar: buscados no máximo a cada SLOW_MS. Só
  * "tocando agora" e "últimas músicas" vão ao Spotify a cada atualização.
- * (O top 10 é escolhido pelo dono e vem de /api/spotify-favorites.)
+ * (Os preferidos são escolhidos pelo dono e vem de /api/spotify-favorites.)
  */
 const SLOW_MS = 60 * 60_000;
 let slowCache: { readonly at: number; readonly data: readonly [unknown, unknown] } | null = null;
@@ -351,10 +351,10 @@ export async function handleSpotifyRequest(env: SpotifyEnv): Promise<Response> {
   }
 }
 
-/* ------------------------- top 10 (favoritos) ----------------------------- */
+/* ------------------- preferidos (top 14 músicas, top 10 artistas) ------------------- */
 
 /**
- * GET /api/spotify-favorites — dados públicos das músicas e artistas do top 10
+ * GET /api/spotify-favorites — dados públicos das 14 músicas e dos 10 artistas preferidos
  * (capas, nomes e fotos), na ordem da lista. Só busca o que está em
  * src/data/spotifyFavorites.ts: os parâmetros do endereço não escolhem nada
  * (servem só para renovar o cache da hospedagem quando a lista muda). Assim

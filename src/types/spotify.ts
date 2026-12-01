@@ -68,7 +68,7 @@ export interface SpotifySnapshot {
 }
 
 /**
- * Top 10 escolhido pelo dono (músicas e artistas), entregue por
+ * Preferidos escolhidos pelo dono (até 14 músicas e 10 artistas), entregues por
  * /api/spotify-favorites na ordem pedida. Itens que o Spotify não encontrar somem.
  */
 export interface SpotifyFavorites {

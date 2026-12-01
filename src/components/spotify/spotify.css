@@ -715,7 +715,7 @@ a.sp-playlist:active {
   }
 }
 
-/* ---------- Meu top 10 ----------
+/* ---------- Meus preferidos (top 14 músicas, top 10 artistas) ----------
    Músicas à esquerda (lista numerada com prévia) e artistas à direita (fotos
    redondas com a posição num selo verde). No celular, uma coluna. */
 .sp-top__columns {

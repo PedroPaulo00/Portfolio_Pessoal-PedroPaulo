@@ -14,7 +14,7 @@ import { HeadphonesPhoto } from './SpotifyEggs';
 import './spotify.css';
 
 /**
- * Aba Spotify: Meu perfil, Minha atividade (tocando agora + recentes), Meu top 10
+ * Aba Spotify: Meu perfil, Minha atividade (tocando agora + recentes), Meus preferidos
  * (músicas e artistas escolhidos à mão) e, se ativado, Playlists públicas.
  */
 export function SpotifySection({
@@ -178,7 +178,7 @@ export function SpotifySection({
         </>
       ) : null}
 
-      {/* ---------- Meu top 10 (escolhido à mão; independe da atividade) ---------- */}
+      {/* ---------- Meus preferidos (escolhidos à mão; independem da atividade) ---------- */}
       {portfolio.spotify.favorites ? <SpotifyFavorites /> : null}
     </div>
   );

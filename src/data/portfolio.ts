@@ -681,7 +681,7 @@ export const portfolio: PortfolioData<'source'> = {
   },
 
   // Perfil e atividade do Spotify, servidos pela função /api/spotify (veja docs/GUIA.md).
-  // Público: perfil, tocando agora, últimas músicas e o meu top 10 (preferidos, escolhidos à mão).
+  // Público: perfil, tocando agora, últimas músicas e os meus preferidos (top 14 músicas e top 10 artistas, escolhidos à mão).
   // Destaque com foto no Início: a apresentação do TCC.
   featured: {
     image: {
@@ -704,7 +704,7 @@ export const portfolio: PortfolioData<'source'> = {
     refreshSeconds: 30,
     showPlaylists: false,
     showFollowers: false,
-    // Meu top 10 (aba Spotify): a lista fica em src/data/spotifyFavorites.ts,
+    // Meus preferidos (aba Spotify): a lista fica em src/data/spotifyFavorites.ts,
     // lida também pelo servidor (ele só busca no Spotify o que estiver lá).
     favorites: {
       endpoint: '/api/spotify-favorites',

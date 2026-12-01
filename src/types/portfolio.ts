@@ -167,7 +167,7 @@ export interface SpotifyConfig {
   /** Exibe o número de seguidores no cartão "Meu perfil". */
   readonly showFollowers: boolean;
   /**
-   * Meu top 10, escolhido à mão: IDs ou links do Spotify (até 10 de cada), na
+   * Meus preferidos, escolhidos à mão: IDs ou links do Spotify (até 14 músicas e 10 artistas), na
    * ordem. Capas, nomes e fotos vêm do Spotify pelo `endpoint`. Cada artista
    * pode ter um `album` (ID ou link), cuja capa vira o fundo do ladrilho dele.
    */
